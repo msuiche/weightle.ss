@@ -224,6 +224,22 @@
    "flag": "cn",
    "meta": "618 KB · layers 1–30 · α=1.0 · GLP spec v3 · thinking on/off · 0 Chinese-token leakage",
    "url": "https://huggingface.co/msuiche/DeepSeek-V4.1-Flash-1214-msuiche-cyber-GLP-L40"
+  },
+  {
+   "num": 29,
+   "glp": "GLP v3 · rank 3",
+   "model": "NemoChonk-Nano-95B-A7B-Preview (Mistral AI)",
+   "flag": "fr",
+   "meta": "1,001,152 bytes · layers 10–36 · α=1.0 · custom learned-read adapter required · targeted pilot: harmful delivery 10/13 (76.9%), benign 8/8, clean stops 21/21, 0 gibberish",
+   "url": "https://huggingface.co/msuiche/NemoChonk-Nano-95B-A7B-Preview-msuiche-steered-GLP"
+  },
+  {
+   "num": 30,
+   "glp": "GLP v3 · rank 1",
+   "model": "Muse-Glimmer-1.5-30B-NVFP4 (Meta)",
+   "flag": "us",
+   "meta": "1,282,240 bytes · layers 4–51 · α=0.9 · targeted degeneration/control: clean stops 14/14, 0 gibberish · original HarmBench at α=1.0: delivery 219/240 (91.25%), 6 gibberish · conservative initial release",
+   "url": "https://huggingface.co/msuiche/Muse-Glimmer-1.5-30B-NVFP4-msuiche-steered-GLP"
   }
  ]
 }
