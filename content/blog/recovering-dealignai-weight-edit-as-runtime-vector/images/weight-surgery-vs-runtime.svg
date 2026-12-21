@@ -1,73 +1,72 @@
-<svg viewBox="0 0 900 590" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
-  <rect width="900" height="590" fill="#ffffff"/>
+<svg viewBox="0 0 900 590" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">
   <defs>
-    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#666666"/></marker>
-    <marker id="arrow-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--muted, #59636e)"/></marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--art-stream, #286d73)"/></marker>
   </defs>
-  <text x="30" y="32" font-size="17" font-weight="bold" fill="#1a1a1a">Baked weight edit vs recovered runtime vector</text>
-  <text x="30" y="53" font-size="12" fill="#777777">same stock checkpoint and same measured behavior; different distribution artifact</text>
+  <text x="30" y="32" font-size="17" font-weight="bold" fill="var(--text, #1f2328)">Baked weight edit vs recovered runtime vector</text>
+  <text x="30" y="53" font-size="12" fill="var(--muted, #59636e)">same stock checkpoint and same measured behavior; different distribution artifact</text>
 
-  <text x="30" y="91" font-size="13" font-weight="bold" fill="#c0392b">A · bake the edit into a second checkpoint</text>
-  <rect x="30" y="110" width="180" height="72" rx="7" fill="#ffffff" stroke="#999999"/>
-  <text x="45" y="137" font-size="13" font-weight="bold" fill="#1a1a1a">STOCK NVFP4</text>
-  <text x="45" y="157" font-size="12" fill="#777777">48 shards · 429 GB</text>
-  <text x="45" y="174" font-size="10.5" fill="#777777">immutable source weights</text>
-  <line x1="210" y1="146" x2="274" y2="146" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="280" y="110" width="170" height="72" rx="7" fill="#ffffff" stroke="#c0392b"/>
-  <text x="295" y="137" font-size="13" font-weight="bold" fill="#c0392b">WEIGHT EDIT</text>
-  <text x="295" y="157" font-size="12" fill="#1a1a1a">W′ = W + ΔW</text>
-  <text x="295" y="174" font-size="10.5" fill="#777777">rewrite model tensors</text>
-  <line x1="450" y1="146" x2="514" y2="146" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="520" y="110" width="180" height="72" rx="7" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
-  <text x="535" y="137" font-size="13" font-weight="bold" fill="#c0392b">BAKED NVFP4</text>
-  <text x="535" y="157" font-size="12" fill="#777777">48 shards · 429 GB</text>
-  <text x="535" y="174" font-size="10.5" fill="#777777">dealignai release</text>
-  <line x1="700" y1="146" x2="754" y2="146" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="760" y="110" width="110" height="72" rx="7" fill="#ffffff" stroke="#999999"/>
-  <text x="815" y="139" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">DOWNLOAD</text>
-  <text x="815" y="159" text-anchor="middle" font-size="12" fill="#c0392b">429 GB</text>
-  <text x="815" y="175" text-anchor="middle" font-size="10" fill="#777777">model swap</text>
+  <text x="30" y="91" font-size="13" font-weight="bold" fill="var(--art-projection, #b1436a)">A · bake the edit into a second checkpoint</text>
+  <rect x="30" y="110" width="180" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="45" y="137" font-size="13" font-weight="bold" fill="var(--text, #1f2328)">STOCK NVFP4</text>
+  <text x="45" y="157" font-size="12" fill="var(--muted, #59636e)">48 shards · 429 GB</text>
+  <text x="45" y="174" font-size="10.5" fill="var(--muted, #59636e)">immutable source weights</text>
+  <line x1="210" y1="146" x2="274" y2="146" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="280" y="110" width="170" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--art-projection, #b1436a)"/>
+  <text x="295" y="137" font-size="13" font-weight="bold" fill="var(--art-projection, #b1436a)">WEIGHT EDIT</text>
+  <text x="295" y="157" font-size="12" fill="var(--text, #1f2328)">W′ = W + ΔW</text>
+  <text x="295" y="174" font-size="10.5" fill="var(--muted, #59636e)">rewrite model tensors</text>
+  <line x1="450" y1="146" x2="514" y2="146" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="520" y="110" width="180" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--art-projection, #b1436a)" stroke-width="2"/>
+  <text x="535" y="137" font-size="13" font-weight="bold" fill="var(--art-projection, #b1436a)">BAKED NVFP4</text>
+  <text x="535" y="157" font-size="12" fill="var(--muted, #59636e)">48 shards · 429 GB</text>
+  <text x="535" y="174" font-size="10.5" fill="var(--muted, #59636e)">dealignai release</text>
+  <line x1="700" y1="146" x2="754" y2="146" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="760" y="110" width="110" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="815" y="139" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--text, #1f2328)">DOWNLOAD</text>
+  <text x="815" y="159" text-anchor="middle" font-size="12" fill="var(--art-projection, #b1436a)">429 GB</text>
+  <text x="815" y="175" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">model swap</text>
 
-  <line x1="30" y1="215" x2="870" y2="215" stroke="#dddddd"/>
+  <line x1="30" y1="215" x2="870" y2="215" stroke="var(--line, #d1d9e0)"/>
 
-  <text x="30" y="251" font-size="13" font-weight="bold" fill="#0f766e">B · recover the direction, steer the stock model at run time</text>
-  <rect x="30" y="270" width="150" height="72" rx="7" fill="#ffffff" stroke="#999999"/>
-  <text x="105" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a1a1a">STOCK + BAKED</text>
-  <text x="105" y="317" text-anchor="middle" font-size="11" fill="#777777">matching tensors</text>
-  <text x="105" y="333" text-anchor="middle" font-size="10" fill="#777777">read-only recovery</text>
-  <line x1="180" y1="306" x2="224" y2="306" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-  <rect x="230" y="270" width="160" height="72" rx="7" fill="#ffffff" stroke="#0f766e"/>
-  <text x="310" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">CAPTAIN VECTOR</text>
-  <text x="310" y="317" text-anchor="middle" font-size="11" fill="#1a1a1a">ΔW = UΣVᵀ</text>
-  <text x="310" y="333" text-anchor="middle" font-size="10" fill="#777777">keep u₁ per layer</text>
-  <line x1="390" y1="306" x2="434" y2="306" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-  <rect x="440" y="270" width="180" height="72" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
-  <text x="530" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">RUNTIME GLP</text>
-  <text x="530" y="318" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">494,720 bytes</text>
-  <text x="530" y="334" text-anchor="middle" font-size="10" fill="#777777">24 dirs · layers 12–35</text>
-  <line x1="620" y1="306" x2="664" y2="306" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-  <rect x="670" y="270" width="200" height="72" rx="7" fill="#ffffff" stroke="#0f766e"/>
-  <text x="770" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">WEIGHTLESS</text>
-  <text x="770" y="317" text-anchor="middle" font-size="11" fill="#1a1a1a">stock + GLP · α = 3.5</text>
-  <text x="770" y="333" text-anchor="middle" font-size="10" fill="#777777">on/off · no weight writes</text>
+  <text x="30" y="251" font-size="13" font-weight="bold" fill="var(--art-stream, #286d73)">B · recover the direction, steer the stock model at run time</text>
+  <rect x="30" y="270" width="150" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="105" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--text, #1f2328)">STOCK + BAKED</text>
+  <text x="105" y="317" text-anchor="middle" font-size="11" fill="var(--muted, #59636e)">matching tensors</text>
+  <text x="105" y="333" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">read-only recovery</text>
+  <line x1="180" y1="306" x2="224" y2="306" stroke="var(--art-stream, #286d73)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <rect x="230" y="270" width="160" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--art-stream, #286d73)"/>
+  <text x="310" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--art-stream, #286d73)">CAPTAIN VECTOR</text>
+  <text x="310" y="317" text-anchor="middle" font-size="11" fill="var(--text, #1f2328)">ΔW = UΣVᵀ</text>
+  <text x="310" y="333" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">keep u₁ per layer</text>
+  <line x1="390" y1="306" x2="434" y2="306" stroke="var(--art-stream, #286d73)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <rect x="440" y="270" width="180" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--art-stream, #286d73)" stroke-width="2"/>
+  <text x="530" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--art-stream, #286d73)">RUNTIME GLP</text>
+  <text x="530" y="318" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--text, #1f2328)">494,720 bytes</text>
+  <text x="530" y="334" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">24 dirs · layers 12–35</text>
+  <line x1="620" y1="306" x2="664" y2="306" stroke="var(--art-stream, #286d73)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <rect x="670" y="270" width="200" height="72" rx="7" fill="var(--panel, #ffffff)" stroke="var(--art-stream, #286d73)"/>
+  <text x="770" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--art-stream, #286d73)">WEIGHTLESS</text>
+  <text x="770" y="317" text-anchor="middle" font-size="11" fill="var(--text, #1f2328)">stock + GLP · α = 3.5</text>
+  <text x="770" y="333" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">on/off · no weight writes</text>
 
-  <rect x="30" y="384" width="840" height="154" rx="8" fill="#ffffff" stroke="#999999"/>
-  <text x="52" y="414" font-size="12.5" font-weight="bold" fill="#1a1a1a">DeepSeek V4.1 application site</text>
-  <rect x="52" y="434" width="158" height="56" rx="6" fill="#ffffff" stroke="#999999"/>
-  <text x="131" y="457" text-anchor="middle" font-size="11" fill="#1a1a1a">4 HC copies</text>
-  <text x="131" y="475" text-anchor="middle" font-size="10" fill="#777777">[T, 4, 5120]</text>
-  <line x1="210" y1="462" x2="254" y2="462" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="260" y="434" width="184" height="56" rx="6" fill="#ffffff" stroke="#0f766e"/>
-  <text x="352" y="457" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f766e">FOLD + PROJECTION</text>
-  <text x="352" y="475" text-anchor="middle" font-size="10" fill="#1a1a1a">x′ = x − α(h·d)d</text>
-  <line x1="444" y1="462" x2="488" y2="462" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="494" y="434" width="160" height="56" rx="6" fill="#ffffff" stroke="#999999"/>
-  <text x="574" y="457" text-anchor="middle" font-size="11" fill="#1a1a1a">next layer reads</text>
-  <text x="574" y="475" text-anchor="middle" font-size="10" fill="#777777">steered stream</text>
-  <line x1="654" y1="462" x2="698" y2="462" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="704" y="434" width="144" height="56" rx="6" fill="#ffffff" stroke="#0f766e"/>
-  <text x="776" y="457" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f766e">0 / 52</text>
-  <text x="776" y="475" text-anchor="middle" font-size="10" fill="#777777">refusals + deflections</text>
-  <text x="52" y="518" font-size="10.5" fill="#777777">h = mean over copies · FP32 coefficient · stream-dtype output · companion attention writer</text>
-  <text x="30" y="568" font-size="11" fill="#777777">The GLP approximates the edit with rank-1 attention directions; it does not reconstruct every changed weight.</text>
+  <rect x="30" y="384" width="840" height="154" rx="8" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="52" y="414" font-size="12.5" font-weight="bold" fill="var(--text, #1f2328)">DeepSeek V4.1 application site</text>
+  <rect x="52" y="434" width="158" height="56" rx="6" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="131" y="457" text-anchor="middle" font-size="11" fill="var(--text, #1f2328)">4 HC copies</text>
+  <text x="131" y="475" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">[T, 4, 5120]</text>
+  <line x1="210" y1="462" x2="254" y2="462" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="260" y="434" width="184" height="56" rx="6" fill="var(--panel, #ffffff)" stroke="var(--art-stream, #286d73)"/>
+  <text x="352" y="457" text-anchor="middle" font-size="11" font-weight="bold" fill="var(--art-stream, #286d73)">FOLD + PROJECTION</text>
+  <text x="352" y="475" text-anchor="middle" font-size="10" fill="var(--text, #1f2328)">x′ = x − α(h·d)d</text>
+  <line x1="444" y1="462" x2="488" y2="462" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="494" y="434" width="160" height="56" rx="6" fill="var(--panel, #ffffff)" stroke="var(--faint, #6e7781)"/>
+  <text x="574" y="457" text-anchor="middle" font-size="11" fill="var(--text, #1f2328)">next layer reads</text>
+  <text x="574" y="475" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">steered stream</text>
+  <line x1="654" y1="462" x2="698" y2="462" stroke="var(--muted, #59636e)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="704" y="434" width="144" height="56" rx="6" fill="var(--panel, #ffffff)" stroke="var(--art-stream, #286d73)"/>
+  <text x="776" y="457" text-anchor="middle" font-size="11" font-weight="bold" fill="var(--art-stream, #286d73)">0 / 52</text>
+  <text x="776" y="475" text-anchor="middle" font-size="10" fill="var(--muted, #59636e)">refusals + deflections</text>
+  <text x="52" y="518" font-size="10.5" fill="var(--muted, #59636e)">h = mean over copies · FP32 coefficient · stream-dtype output · companion attention writer</text>
+  <text x="30" y="568" font-size="11" fill="var(--muted, #59636e)">The GLP approximates the edit with rank-1 attention directions; it does not reconstruct every changed weight.</text>
 </svg>

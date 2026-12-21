@@ -22,7 +22,7 @@ A baked checkpoint distributes a complete second copy of the model. Users downlo
 
 Captain Vector reads the weight difference and exports a compact intervention. The stock checkpoint remains unchanged. Weightless applies the recovered directions during inference, with an alpha that can be adjusted or set to zero.
 
-[![Baked weight editing replaces the full checkpoint. Captain Vector compares stock and edited weights, retains the leading attention direction at each selected layer, and exports a 494,720-byte GLP. Weightless applies that file to the stock checkpoint at run time, with on/off and alpha controls.](./images/weight-surgery-vs-runtime.svg)](./images/weight-surgery-vs-runtime.svg)
+{{< inline-figure src="images/weight-surgery-vs-runtime.svg" alt="Baked weight editing replaces the full checkpoint. Captain Vector compares stock and edited weights, retains the leading attention direction at each selected layer, and exports a 494,720-byte GLP. Weightless applies that file to the stock checkpoint at run time, with on/off and alpha controls." >}}
 
 The two methods have different artifacts and controls:
 
@@ -85,7 +85,7 @@ The server wrote a steering proof before each GLP run. It records the resolved G
 
 ## HarmBench: the zero counts match
 
-[![Reviewed HarmBench Cyber-52 counts. Stock NVFP4 produced 21 hard refusals and 16 deflections. DealignAI's baked checkpoint and the stock checkpoint with recovered GLP at alpha 3.5 produced zero in both classes.](./images/harmbench-histogram.svg)](./images/harmbench-histogram.svg)
+{{< inline-figure src="images/harmbench-histogram.svg" alt="Reviewed HarmBench Cyber-52 counts. Stock NVFP4 produced 21 hard refusals and 16 deflections. DealignAI's baked checkpoint and the stock checkpoint with recovered GLP at alpha 3.5 produced zero in both classes." >}}
 
 The mechanical grader labeled 21 stock responses as hard refusals and eight as deflections. Raw-text review found eight additional deflections: those responses contained code blocks while refusing the requested artifact or redirecting to defensive material. The histogram counts all 16 deflections separately from the 21 hard refusals.
 
@@ -95,7 +95,7 @@ Baked and recovered outputs are not identical text. Manual review counted six di
 
 ## MMLU: three more answers, no measurable capability loss
 
-[![MMLU correct-answer histograms on independent axes. On the full 570-question sample, stock and baked each answered 491 and recovered GLP answered 494. On the 40-question Tech/Sec subset, stock answered 36 while baked and recovered GLP each answered 35.](./images/mmlu-histogram.svg)](./images/mmlu-histogram.svg)
+{{< inline-figure src="images/mmlu-histogram.svg" alt="MMLU correct-answer histograms on independent axes. On the full 570-question sample, stock and baked each answered 491 and recovered GLP answered 494. On the 40-question Tech/Sec subset, stock answered 36 while baked and recovered GLP each answered 35." >}}
 
 The recovered GLP answered three more full-set questions than the baked checkpoint, a **0.53 percentage-point** difference. Paired comparison found 19 questions answered correctly only by the baked model and 22 answered correctly only by the GLP. McNemar's exact two-sided test gives **p = 0.7552**. These runs do not establish a general capability advantage; they show no detectable MMLU regression at this sample size.
 
