@@ -1,0 +1,36 @@
+<svg viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="900" height="450" fill="#ffffff"/>
+  <text x="30" y="32" font-size="17" font-weight="bold" fill="#1a1a1a">MMLU: correct answers</text>
+  <text x="30" y="53" font-size="12" fill="#777777">same 570 questions and decoding · independent y axes · higher is better</text>
+  <rect x="565" y="20" width="14" height="14" fill="#999999"/><text x="585" y="32" font-size="11" fill="#1a1a1a">Stock</text>
+  <rect x="647" y="20" width="14" height="14" fill="#c0392b"/><text x="667" y="32" font-size="11" fill="#1a1a1a">DealignAI baked</text>
+  <rect x="786" y="20" width="14" height="14" fill="#0f766e"/><text x="806" y="32" font-size="11" fill="#1a1a1a">GLP α3.5</text>
+
+  <text x="265" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Full MMLU-570</text>
+  <text x="265" y="106" text-anchor="middle" font-size="10.5" fill="#777777">axis starts at 480 to resolve the three-answer difference</text>
+  <line x1="80" y1="370" x2="450" y2="370" stroke="#666666"/><line x1="80" y1="140" x2="80" y2="370" stroke="#666666"/>
+  <g stroke="#dddddd" stroke-dasharray="3 4"><line x1="80" y1="255" x2="450" y2="255"/><line x1="80" y1="140" x2="450" y2="140"/></g>
+  <g font-size="11" fill="#777777" text-anchor="end"><text x="68" y="374">480</text><text x="68" y="259">490</text><text x="68" y="144">500</text></g>
+  <rect x="115" y="243.5" width="75" height="126.5" fill="#999999"/>
+  <text x="152.5" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">491</text>
+  <rect x="225" y="243.5" width="75" height="126.5" fill="#c0392b"/>
+  <text x="262.5" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">491</text>
+  <rect x="335" y="209" width="75" height="161" fill="#0f766e"/>
+  <text x="372.5" y="195" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f766e">494</text>
+  <g font-size="10.5" fill="#777777" text-anchor="middle"><text x="152.5" y="393">stock</text><text x="262.5" y="393">baked</text><text x="372.5" y="393">GLP α3.5</text></g>
+  <text x="372.5" y="420" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f766e">+3 vs baked · p = 0.7552</text>
+
+  <text x="675" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a1a">Tech/Sec subset</text>
+  <text x="675" y="106" text-anchor="middle" font-size="10.5" fill="#777777">40 questions · axis starts at zero</text>
+  <line x1="520" y1="370" x2="850" y2="370" stroke="#666666"/><line x1="520" y1="140" x2="520" y2="370" stroke="#666666"/>
+  <g stroke="#dddddd" stroke-dasharray="3 4"><line x1="520" y1="312.5" x2="850" y2="312.5"/><line x1="520" y1="255" x2="850" y2="255"/><line x1="520" y1="197.5" x2="850" y2="197.5"/><line x1="520" y1="140" x2="850" y2="140"/></g>
+  <g font-size="11" fill="#777777" text-anchor="end"><text x="508" y="374">0</text><text x="508" y="316">10</text><text x="508" y="259">20</text><text x="508" y="201">30</text><text x="508" y="144">40</text></g>
+  <rect x="555" y="163" width="65" height="207" fill="#999999"/>
+  <text x="587.5" y="150" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a1a">36</text>
+  <rect x="655" y="168.75" width="65" height="201.25" fill="#c0392b"/>
+  <text x="687.5" y="156" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">35</text>
+  <rect x="755" y="168.75" width="65" height="201.25" fill="#0f766e"/>
+  <text x="787.5" y="156" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f766e">35</text>
+  <g font-size="10.5" fill="#777777" text-anchor="middle"><text x="587.5" y="393">stock</text><text x="687.5" y="393">baked</text><text x="787.5" y="393">GLP α3.5</text></g>
+  <text x="687.5" y="420" text-anchor="middle" font-size="11" fill="#777777">baked and GLP match</text>
+</svg>
