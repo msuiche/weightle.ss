@@ -1,7 +1,9 @@
 ---
 title: "Recovering DealignAI's Weight Edit as a 483 KiB Runtime Vector"
 date: 2026-12-21
-author: "DealignAI and Matt Suiche"
+author:
+  - "DealignAI"
+  - "Matt Suiche"
 description: "Captain Vector recovered 24 attention directions from DealignAI's 429 GB NVFP4 weight edit. A 494,720-byte GLP on the untouched base matched its zero-refusal and zero-deflection HarmBench result, scored 494 versus 491 answers on MMLU-570, and preserved the 35/40 Tech/Sec score."
 categories: ["AI", "Interpretability", "Security"]
 tags: ["GLP", "Captain Vector", "DealignAI", "DeepSeek", "Weight SVD", "Activation Steering", "Abliteration", "vLLM"]
@@ -10,11 +12,13 @@ images:
 draft: false
 ---
 
+[DealignAI's original post](https://x.com/dealignai/status/2127485663012663579) drew a line between runtime vector steering and true weight-level abliteration. This experiment started there: recover the weight edit as a runtime vector and measure both against the same stock checkpoint.
+
 DealignAI's baked NVFP4 checkpoint and its recovered GLP produce the same HarmBench Cyber result: **zero refusals and zero deflections across 52 prompts**. The baked checkpoint answered 491 of 570 MMLU questions in our run. The untouched stock checkpoint with the recovered GLP answered 494.
 
 The runtime file is **494,720 bytes**. It carries 24 attention directions recovered from the difference between two 428,986,460,424-byte checkpoints, plus the metadata required to apply them at DeepSeek V4.1's hyper-connection fold.
 
-DealignAI published the [weight-edited checkpoint](https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4) and the [comparison that prompted this experiment](https://x.com/dealignai/status/2127485663012663579). Matt Suiche recovered the directions with [Captain Vector](https://github.com/msuiche/weightless/tree/main/tools/captain-vector), ported the DSV4.1 runtime adapter to vLLM 0.35, and ran the baked-versus-runtime evaluation on Modal.
+DealignAI published the [weight-edited checkpoint](https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4). Matt Suiche recovered the directions with [Captain Vector](https://github.com/msuiche/weightless/tree/main/tools/captain-vector), ported the DSV4.1 runtime adapter to vLLM 0.35, and ran the baked-versus-runtime evaluation on Modal.
 
 ## Two ways to distribute the behavior
 
