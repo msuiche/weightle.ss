@@ -44,6 +44,8 @@ a.entry:hover .entry-arrow, .entry-story:hover + .entry-arrow { transform: trans
 .post-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
 .post-info .byline { position: relative; padding-left: 60px; min-height: 48px; }
 .post-info .author-avatar { position: absolute; inset: 0 auto auto 0; }
+.post-info .byline-multiple { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-left: 0; }
+.post-info .byline-multiple .author-avatar { position: static; }
 .original-post, .original-post:visited { display: inline-block; margin-top: 16px; font-size: var(--meta-size); text-decoration: none; color: var(--muted); }
 .article-share { position: relative; display: flex; align-items: center; color: var(--muted); font: 500 14px var(--sans); }
 .article-share > span:first-child { margin-right: 8px; }
@@ -81,6 +83,8 @@ a.entry:hover .entry-arrow, .entry-story:hover + .entry-arrow { transform: trans
 .prose li + li { margin-top: .4em; }
 .prose blockquote { border-left: 2px solid var(--cyan); padding-left: 1em; font-style: italic; }
 .prose img { max-width: 100%; height: auto; }
+.prose .inline-figure { display: block; }
+.prose .inline-figure svg { display: block; width: 100%; height: auto; }
 .prose .equation { overflow-x: auto; padding-block: .35em; }
 .prose .equation math { width: max-content; margin-inline: auto; }
 .prose pre { overflow-x: auto; padding: 1em; border-radius: 8px; background: var(--panel); }
