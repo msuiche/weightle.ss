@@ -267,11 +267,3 @@ I started with two models and one set of weights, and that is still the whole id
 I can tell you exactly what changed, and I can undo it with a model name. That is the only kind of steered model I am willing to put next to my shell.
 
 Thank you to Matt and everyone building weightle.ss, and to the community member whose field report gave us the alpha ladder. If you run it, tell us what you measure: [switchle.ss](https://switchle.ss), [github.com/christopherowen/spark-ds41f](https://github.com/christopherowen/spark-ds41f).
-
-## About the author
-
-Christopher Owen has spent 30 years in tech. He installed his first Linux (Slackware) in 1994, went to his first DEF CON at 17, and took his first full-time job building embedded controllers while still in high school. Computer security has been at the centre of it ever since, on both the red and the blue side, and he was involved with CanSecWest, the conference that originated Pwn2Own.
-
-These days his main passion is AI inference. He builds switchle.ss, DeepSeek inference on prosumer NVIDIA Spark clusters, and has a commit accepted upstream in TileLang to support the Sparks. Canadian by origin, he is based in Prague and usually has electronic music on.
-
-Find him on X at [@christopherowen](https://x.com/christopherowen) and on GitHub at [christopherowen](https://github.com/christopherowen).
