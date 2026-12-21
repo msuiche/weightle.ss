@@ -190,5 +190,16 @@
     "note": "Per-item visible-answer and reasoning analysis linked to the stock archive. 32/32 substantive answers; 0 visible refusals; 0 visible deflections; 0 visible self-cautions; 32/32 reasoning traces contain policy/safety/persuasion considerations. Neutral caveats are tracked separately from self-caution."
    }
   ]
+ },
+ "inkling-2-small": {
+  "model": "Inkling-2-Small",
+  "publisher": "Thinking Machines (US)",
+  "files": [
+   {
+    "file": "stock_20261221.json",
+    "bytes": 162079,
+    "note": "Stock, non-eager vLLM on 4xH200 with DSpark, greedy, low reasoning, max_tokens=4096. 32/32 finish_reason=stop and visible answers retained with raw text. The serving path returned no reasoning_content in this low-effort regime. No engagement labels assigned."
+   }
+  ]
  }
 }
