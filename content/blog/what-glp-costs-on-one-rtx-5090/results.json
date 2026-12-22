@@ -3,7 +3,7 @@
     "model": "Muse Glimmer 1.5 30B NVFP4, RTX 5090",
     "arms": {
       "off": "steering disabled",
-      "on": "GLP alpha 0.9"
+      "on": "GLPv3, normal projection, alpha 0.9"
     },
     "speculation": "DFlash 15",
     "schedule": {
@@ -4459,6 +4459,7 @@
         "interrupted_attempts": 0
       },
       "limitations": [
+        "These results apply to the GLPv3 vector with normal projection. They do not establish how GLPv4’s oblique projection affects accuracy or throughput.",
         "Empty normal-stop MMLU replies are invalid. They count as misses and remain in the strict audit failure.",
         "Diagnostic visible-character metrics with cutoffs remain incomplete. No retries for score or cutoffs.",
         "The C32 natural queue interleaves both temperatures. Controlled C1, C2 and C4 speed tests used a separate four-slot engine.",

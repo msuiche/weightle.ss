@@ -7,5 +7,7 @@ affiliation: &affiliation
 links:
   - name: '@mxfp0 on X'
     url: *profile
+  - name: GitHub
+    url: https://github.com/mxfp0
   - *affiliation
 ---

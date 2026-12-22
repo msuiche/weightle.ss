@@ -13,7 +13,9 @@
   <div class="entry-meta">
     {{ if .Draft }}<strong>Draft</strong>{{ end }}
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
-    <span>·</span>
-    <span>{{ .ReadingTime }} min read</span>
+    {{ if not .Params.hideReadingTime }}
+      <span>·</span>
+      <span>{{ .ReadingTime }} min read</span>
+    {{ end }}
   </div>
 </div>

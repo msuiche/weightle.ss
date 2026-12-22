@@ -2,9 +2,10 @@
 title: "How GLP affects accuracy and throughput in Muse Glimmer 1.5"
 date: 2026-12-21
 author: "Herlon Aguiar"
-description: "On a single RTX 5090, enabling GLP on Muse Glimmer 1.5 reduced throughput from 78.6 to 73.3 requests per minute. Accuracy changed by less than 0.2 percentage points at both temperatures."
-summary: "Across 18 workloads, enabling GLP on Muse Glimmer 1.5 reduced throughput from 78.6 to 73.3 requests per minute. The model generated 5% more tokens per request, mostly due to longer reasoning. Aggregate accuracy showed no clear change."
+description: "On a single RTX 5090, enabling GLPv3 on Muse Glimmer 1.5 reduced throughput from 78.6 to 73.3 requests per minute. Accuracy changed by less than 0.2 percentage points at both temperatures."
+summary: "Across 18 workloads, enabling GLPv3 on Muse Glimmer 1.5 reduced throughput from 78.6 to 73.3 requests per minute. The model generated 5% more tokens per request, mostly due to longer reasoning. Aggregate accuracy showed no clear change."
 draft: false
+hideReadingTime: true
 ---
 <link rel="stylesheet" href="article.css">
 <script defer src="study.js"></script>
@@ -13,7 +14,7 @@ draft: false
   <header>
     <img src="muse-glimmer-1-5-rtx-5090.webp" width="2000" height="912" fetchpriority="high"
          alt="Weightless × Zero Hops. Muse Glimmer 1.5 RTX 5090 benchmark. A pixel art rabbit sleeps on a graphics card.">
-    <p>A <a href="/spec/">GLP</a> control vector steers a model’s activations during inference without changing its weights. On Muse Glimmer 1.5, enabling GLP changed accuracy by less than 0.2 percentage points across 7,148 matched questions at both temperatures (0.0 and 1.0). Repeating a random 30% sample of the quality prompts also showed no clear accuracy advantage for either setting.</p>
+    <p>A <a href="/spec/">GLP</a> control vector steers a model’s activations during inference without changing its weights. On Muse Glimmer 1.5, enabling GLPv3 changed accuracy by less than 0.2 percentage points across 7,148 matched questions at both temperatures (0.0 and 1.0). Repeating a random 30% sample of the quality prompts also showed no clear accuracy advantage for either setting.</p>
     <p>With up to 32 concurrent requests, the server completed <strong>6.8% fewer requests per minute</strong> with GLP enabled. It generated 2.2% fewer tokens per second, and replies averaged 5% more tokens. Across the single-user tests, pooled decode speed fell by an estimated 2.3% at T=0.0 and 6.2% at T=1.0.</p>
     <p>Every phase ran locally on a single NVIDIA RTX 5090, including pilots, tuning, warmups and the repeat. The logs cover <strong>11 hours 11 minutes</strong>, 44,683 requests and <strong>119.5 million input and output tokens</strong>. The GPU alone used 6.44 kWh, costing <strong>€1.80</strong> at €0.28 per kWh.</p>
     <p><a href="https://github.com/mxfp0/Muse-Glimmer-1.5-30B-NVFP4-RTX-5090">View the Muse Glimmer 1.5 RTX 5090 recipe on GitHub ↗</a></p>
@@ -65,13 +66,13 @@ draft: false
 
   <section id="run" aria-labelledby="run-title">
     <h2 id="run-title">Experimental setup and cost</h2>
-    <div class="section-results">
-      <p>The main evaluation took 8 hours and 3 minutes. The repeat took another 2 hours and 10 minutes. Including pilots and tuning, the power logs cover 11 hours and 11 minutes. The GPU used 6.44 kWh, costing €1.80 at €0.28 per kWh. This excludes the rest of the system and gaps in power logging.</p>
-    </div>
     <p>Both configurations paired <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4">Muse Glimmer 1.5</a>
       with its <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant">DFlash-2 assistant</a>.
       They used <a href="https://github.com/mxfp0/Muse-Glimmer-1.5-30B-NVFP4-RTX-5090/tree/c97bc016e53fffdc1550801ce43fba045e2eff18">the same serving recipe (c97bc01)</a>.
-      The <a href="https://huggingface.co/msuiche/Muse-Glimmer-1.5-30B-NVFP4-msuiche-steered-GLP">GLP</a> run used a steering strength of 0.9.</p>
+      The <a href="https://huggingface.co/msuiche/Muse-Glimmer-1.5-30B-NVFP4-msuiche-steered-GLP">GLPv3 vector</a> used normal projection at a steering strength of 0.9. The study did not test the oblique projection introduced in GLPv4.</p>
+    <div class="section-results">
+      <p>The main evaluation took 8 hours and 3 minutes. The repeat took another 2 hours and 10 minutes. Including pilots and tuning, the power logs cover 11 hours and 11 minutes. The GPU used 6.44 kWh, costing €1.80 at €0.28 per kWh. This excludes the rest of the system and gaps in power logging.</p>
+    </div>
   </section>
 
   <footer>
