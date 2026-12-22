@@ -22,6 +22,7 @@ li.entry { position: relative; }
 li.entry .byline-author { position: relative; z-index: 1; }
 .journal .entry-story:hover { text-decoration: none; }
 .byline { display: grid; align-items: center; column-gap: 12px; font: 600 var(--detail-size)/1.4 var(--sans); }
+.byline-credit { display: flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
 .byline-author, .byline-author:visited { color: var(--text); text-decoration: none; }
 .byline-author { display: inline-flex; align-items: center; gap: 10px; width: fit-content; }
 .byline-author:hover { color: var(--cyan); }
