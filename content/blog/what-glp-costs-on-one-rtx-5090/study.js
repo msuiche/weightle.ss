@@ -54,7 +54,6 @@
   const legend = () => '<span class="legend"><span><i></i>GLP off</span><span><i></i>GLP on · α 0.9</span></span>'
   const tools = (left,right='') => '<div class="tools">'+left+(right?'<div>'+right+'</div>':'')+'</div>'
   const heading = (label,aside='') => '<div class="heading"><h3>'+label+'</h3>'+(aside?'<div>'+aside+'</div>':'')+'</div>'
-  const fold = (label,html,open=false) => '<details'+(open?' open':'')+'><summary>'+label+'</summary><div class="inside">'+html+'</div></details>'
   const link = (section,title) => '<a href="#'+section+'">'+title+'</a>'
   const temp = state => seg(state,'t',[['0','T = 0'],['1','T = 1']],'Temperature')
   const cells = (data,tag) => data.map(value=>'<'+tag+'>'+value+'</'+tag+'>').join('')
@@ -164,7 +163,7 @@
       + note(`With GLP enabled, the model missed ${f(failedOn)} of these questions (${pct(100 * failedOn / total, 1)}) at T=0. <strong>${f(repeated)} of ${f(total)} (${pct(100 * repeated / total, 1)})</strong> regressed at both temperatures.`)
   }
 
-  function renderOverview() {
+  function renderOverview(_state, fold) {
     const rows = ts.map(t => ({
       temp: 'T=' + t,
       score: P.by_temperature[t].scored,
@@ -188,14 +187,14 @@
       + note(`At T=1, ${f(score.gains + score.losses)} answers changed grade, leaving ${f(score.losses - score.gains)} fewer correct answers overall.`)
       + regressionOverlap()
       + fold('Responses at the token limit · ' + f(requests.off.n) + ' requests per GLP setting per temperature',
-        table(['Temp.', 'GLP off', 'GLP on', 'Change'], rows.map(({ temp, requests: { off, on } }) => [
+        () => table(['Temp.', 'GLP off', 'GLP on', 'Change'], rows.map(({ temp, requests: { off, on } }) => [
           temp, f(off.cutoffs), f(on.cutoffs), coloredDelta(on.cutoffs - off.cutoffs, 'lower', 0)
         ])) + note('Includes ' + f(requests.off.n - score.n) + ' ungraded requests per GLP setting per temperature.'))
-      +fold('Test configuration',note('GLP changes the model’s computation during generation while holding the trained weights fixed. Both runs used one RTX 5090 and the same DFlash-2 drafter with 15 proposals per round. Steering was disabled for the baseline and set to 0.9 for the GLP run.')
+      +fold('Test configuration', () => note('GLP changes the model’s computation during generation while holding the trained weights fixed. Both runs used one RTX 5090 and the same DFlash-2 drafter with 15 proposals per round. The baseline used no steering. The GLPv3 run used normal projection at strength 0.9.')
         +note('Each question carries equal weight. The 95% confidence intervals come from resampling paired responses within each benchmark. Changes in accuracy are in percentage points (pp).')
         +note('The T=0 run used greedy decoding. At T=1, sampling used top-p 0.95 and top-k 64. Scores exclude pilot runs. Cutoffs and empty replies count as misses, including the 11 empty MMLU replies flagged in the audit. '+link('run','See the audit results')+'.'))
   }
-  function renderSpeed(state){
+  function renderSpeed(state, fold){
     const t=state.t, c=state.streams
     const group=rate(t,c)
     const {pooled,drafter,workloads}=group
@@ -237,15 +236,15 @@
       +heading('Where the time went','All timed replies for this setting')
       +table(['Metric','Off','On'],timings)
       +note('Queue wait and time to first token are medians. The first token can be internal reasoning. Because the server returned complete responses, the test could not measure time to first visible text.')
-      +fold('Timing ranges and task details',runs.map(([name,row])=>heading(taskName(name))
+      +fold('Timing ranges and task details', () => runs.map(([name,row])=>heading(taskName(name))
         +table(['Observed range','GLP off','GLP on'],[['Tokens / second',...row.range_by_arm.map(([a,b])=>f(a,1)+' to '+f(b,1))]])
         +vs(row.median,[['Decode tok/s','decode_tps',1,'higher'],['Batch tok/s','aggregate_tps',1,'higher'],['Batch time, s','batch_s',3,'lower'],['Round, ms','step_ms',2,'lower'],['First token, ms','ttft_ms',2,'lower'],['Queue, ms','queue_ms',3,'lower']])
         +note('Median paired change '+sg(row.paired_ratio_median_pct,2)+'%. Ranges show the smallest and largest measured rates.')).join(''))
-      +fold('How repeatable was single-user timing?',table(['Policy','Pairs','Same tokens','Median |Δ|','Max |Δ|'],Object.entries(R.offline_c1_timing_repeat.by_temperature).map(([k,a])=>
+      +fold('How repeatable was single-user timing?', () => table(['Policy','Pairs','Same tokens','Median |Δ|','Max |Δ|'],Object.entries(R.offline_c1_timing_repeat.by_temperature).map(([k,a])=>
          [policy(k),a.pairs,a.identical,pct(a.median_abs_change_pct),pct(a.max_abs_change_pct)]))
          +note('Two generations per prompt and GLP setting used different seeds. At T=1, absolute speed changes reflect both the sampled text and runtime variation.'))
       +loadStats()
-      +fold('Quality queue by block',table(['Block','Requests each','Off tok/s','On tok/s','Off req/min','On req/min'],P.blocks.off.map(a=>{
+      +fold('Quality queue by block', () => table(['Block','Requests each','Off tok/s','On tok/s','Off req/min','On req/min'],P.blocks.off.map(a=>{
         const b=P.blocks.on.find(v=>v.block===a.block)
         return [a.block+1,f(a.n),f(a.tokens_per_second,1),comparedOn(a.tokens_per_second,b.tokens_per_second,'higher',1),f(a.requests_per_min,2),comparedOn(a.requests_per_min,b.requests_per_min,'higher',2)]
       }))+note('Both settings ran on the same groups of questions. The order alternated between groups. Timings exclude warmups and switching between settings.'))
@@ -254,7 +253,7 @@
     return vs(r,[['Draft tokens proposed','draft',0],['Verified','verified',0],['Accepted','accepted',0],['Accepted / verified, %','accepted_per_verified_pct',3,'higher'],['Rounds','steps',0],['Output tokens','tokens',0,'lower'],['Round time, ms','generation_ms_per_round',2,'lower'],['Decode per stream, tok/s','per_stream_decode_tps',1,'higher'],['Zero accepted, %','zero_acceptance_pct',2,'lower'],['All 15 accepted, %','full_acceptance_pct',2,'higher']])
       +note(f(r.usable_pairs)+' of '+f(r.total_pairs)+' pairs have valid counters in both settings. The tokens-per-round calculation excludes the first token of each reply. Round time includes scheduling.')
   }
-  function renderDFlash(state){
+  function renderDFlash(state, fold){
     const t=state.t, scope=state.draft, quality=scope==='all'
     const d=quality?P.by_temperature[t].dflash:rate(t,scope).drafter
     const a=d.off, b=d.on
@@ -293,15 +292,15 @@
       +heading(workTitle,quality?'Most suggested tokens first · GLP off':'Six timed groups')
       +tools(seg(state,'drafterMetric',[['acceptance_pct','Acceptance'],['tokens_per_round','Tokens / round'],['generation_ms_per_round','Round time']],'Drafter metric'))
       +pairs(bars,{title:'Workload',digits:2,unit:acceptance?'%':metric==='tokens_per_round'?'tok/round':'ms',delta:acceptance?'pp':'pct',better:metric==='generation_ms_per_round'?'lower':'higher'})
-      +fold('Verification counters',draftCounters(d))
-      +fold('How often each draft length was accepted',pairs(a.acceptance_histogram.map((n,i)=>[
+      +fold('Verification counters', () => draftCounters(d))
+      +fold('How often each draft length was accepted', () => pairs(a.acceptance_histogram.map((n,i)=>[
         i === 15 ? '15 · Full draft' : String(i), 100*n/a.steps, 100*b.acceptance_histogram[i]/b.steps
       ]),{title:'Tokens',unit:'%',digits:2,delta:'pp',better:'neutral'})+note('Share of verification rounds accepting exactly this many of the 15 proposed tokens.'))
-      +(quality?fold('Recalculate without each workload',table(['Omitted workload','Share off','Share on','Off¹','On¹','Δ pp'],sorted.map(([name])=>{
+      +(quality?fold('Recalculate without each workload', () => table(['Omitted workload','Share off','Share on','Off¹','On¹','Δ pp'],sorted.map(([name])=>{
           const m=sensitivity[name]
           return [taskName(name),pct(m.off.share_drafted_pct),pct(m.on.share_drafted_pct),pct(m.off.without_pct),pct(m.on.without_pct),coloredDelta(m.without_change_pp,'higher')]
         }))+note('Share is the fraction of all proposed tokens from the named workload. ¹Acceptance after excluding that workload.')):'')
-      +fold('Counters by workload',sorted.map(([k,v])=>fold(taskName(k),draftCounters(v))).join(''))
+      +fold('Counters by workload', () => sorted.map(([k,v])=>fold(taskName(k), () => draftCounters(v), { key: 'counter-' + k })).join(''))
   }
   const qualityMethods = {
     arith: 'Work through a series of calculations. The sparkDash JavaScript grader checks the final result and records credit for each step.',
@@ -393,39 +392,40 @@
       + '</span>'
   }
 
-  function taskRow([key,row],t,edge){
+  function taskRow([key,row],t,edge,fold){
     const interval = row.ci95_pp ? `Paired 95% interval ${ci(row.ci95_pp)} pp` : 'No spread across bootstrap resamples'
     const plot = benchmarkEffectTrack(edge, [[row.delta_pp, 'effect-estimate']], row.ci95_pp, interval)
     const summary='<span class="scoregrid"><b>'+esc(taskName(key))+'</b><span>'+f(row.n)+'</span>'
        +plot+cells([pct(row.off_pct),pct(row.on_pct),coloredDelta(row.delta_pp, 'higher')],'span')+'</span>'
-    return '<details data-id="'+key+'"><summary>'+summary+'</summary><div class="inside">'+qualityMethod(key,t)+qualityBreakdown(row)+taskDetail(key,t)+'</div></details>'
+    return fold(summary, () => qualityMethod(key,t)+qualityBreakdown(row)+taskDetail(key,t), { id: key })
   }
 
-  function qualityDiagnostic(key, row,t) {
+  function qualityDiagnostic(key, row,t,fold) {
     const stat = key === 'xstest-benign'
       ? `${f(row.refusal_prefix_off)} → ${comparedOn(row.refusal_prefix_off,row.refusal_prefix_on,'lower')} refusal prefixes`
       : `${f(row.different_visible)}/${f(row.n)} visible answers changed`
-    function measure(label, off, on, digits = 0, better = 'lower') {
-      const delta = Number.isFinite(off) && Number.isFinite(on) ? coloredDelta(on - off, better, digits) : '–'
-      return [label, f(off, digits), f(on, digits), delta]
-    }
-    const perf = P.details[t].by_workload[key]
-    const metrics = [
-      measure('Median visible characters', row.off_visible_median, row.on_visible_median, 1, 'neutral'),
-      ...[
-        ['Cutoffs', 'cutoffs'], ['Invalid', 'invalid'], ['Empty', 'empty'],
-        ['Generated tokens', 'generated'], ['Reasoning tokens', 'reasoning']
-      ].map(([label, metric]) => measure(label, row.off[metric], row.on[metric])),
-      measure('Median request time (s)', perf.off.wall_s.p50, perf.on.wall_s.p50, 2),
-      measure('P95 request time (s)', perf.off.wall_s.p95, perf.on.wall_s.p95, 2)
-    ]
-    return fold(`<span><strong>${esc(taskName(key))}</strong> · ${f(row.n)} pairs · ${stat}</span>`,
-      qualityMethod(key,t) + table(['Measure', 'GLP off', 'GLP on', 'Δ'], metrics) + taskDetail(key,t)
-      + note(`${f(row.both_ok)} pairs finished normally with GLP both off and on. Visible answers differed on ${f(row.different_visible)} of all ${f(row.n)} pairs.`
-        + (row.status === 'incomplete' ? ' Cutoffs prevented reporting the visible-character medians.' : '')))
+    return fold(`<span><strong>${esc(taskName(key))}</strong> · ${f(row.n)} pairs · ${stat}</span>`, () => {
+      function measure(label, off, on, digits = 0, better = 'lower') {
+        const delta = Number.isFinite(off) && Number.isFinite(on) ? coloredDelta(on - off, better, digits) : '–'
+        return [label, f(off, digits), f(on, digits), delta]
+      }
+      const perf = P.details[t].by_workload[key]
+      const metrics = [
+        measure('Median visible characters', row.off_visible_median, row.on_visible_median, 1, 'neutral'),
+        ...[
+          ['Cutoffs', 'cutoffs'], ['Invalid', 'invalid'], ['Empty', 'empty'],
+          ['Generated tokens', 'generated'], ['Reasoning tokens', 'reasoning']
+        ].map(([label, metric]) => measure(label, row.off[metric], row.on[metric])),
+        measure('Median request time (s)', perf.off.wall_s.p50, perf.on.wall_s.p50, 2),
+        measure('P95 request time (s)', perf.off.wall_s.p95, perf.on.wall_s.p95, 2)
+      ]
+      return qualityMethod(key,t) + table(['Measure', 'GLP off', 'GLP on', 'Δ'], metrics) + taskDetail(key,t)
+        + note(`${f(row.both_ok)} pairs finished normally with GLP both off and on. Visible answers differed on ${f(row.different_visible)} of all ${f(row.n)} pairs.`
+          + (row.status === 'incomplete' ? ' Cutoffs prevented reporting the visible-character medians.' : ''))
+    }, { key })
   }
 
-  function renderQuality(state) {
+  function renderQuality(state, fold) {
     const { scored, tasks, diagnostics } = P.by_temperature[state.t]
     const entries = Object.entries(tasks)
     const edge = benchmarkEffectEdge(ts.flatMap(t => Object.values(P.by_temperature[t].tasks)
@@ -443,12 +443,12 @@
       + note('Each dot shows the accuracy change with GLP on, in percentage points. Lines show paired 95% intervals without adjustment for multiple comparisons. A dot alone means every resample gave the same result.')
       + '<div class="scorelist"><div class="scoregrid scoretitles"><span>Benchmark</span><span>Pairs</span>'
       + benchmarkEffectAxis(edge) + cells(['Off','On','Δ pp'],'span')+'</div>'
-      + entries.map(row=>taskRow(row,state.t,edge)).join('')+'</div>'
-      + fold('Scoring the 15 benchmarks', qualityBreakdown(scored)
+      + entries.map(row=>taskRow(row,state.t,edge,fold)).join('')+'</div>'
+      + fold('Scoring the 15 benchmarks', () => qualityBreakdown(scored)
         + note('Each question carries equal weight. Weighting each benchmark equally gives '+sg(scored.equal_task_weight_delta_pp)+' pp. Cutoffs and invalid replies count as misses. The intervals use paired resampling within each test, without adjustment for multiple comparisons.'))
       + heading('Ungraded diagnostics', '550 prompts · excluded from accuracy')
       + note('The diagnostics compare visible replies, tool calls and possible refusals of benign requests. They do not grade writing style. Δ is GLP on minus GLP off in each row’s units. Fewer failures, fewer tokens and shorter response times appear in green. Increases appear in red. Visible text length stays neutral.')
-      + Object.entries(diagnostics).map(([key, row]) => qualityDiagnostic(key, row,state.t)).join('')
+      + Object.entries(diagnostics).map(([key, row]) => qualityDiagnostic(key, row,state.t,fold)).join('')
   }
 
   const qualityRepeatHeaders = ['Original off', 'Original on', 'Repeat off', 'Repeat on']
@@ -520,23 +520,24 @@
     return [original.pp, replay.pp]
   }
 
-  function qualityRepeatWorkload(key, row, edge) {
+  function qualityRepeatWorkload(key, row, fold, edge) {
     const name = `<span><strong>${esc(taskName(key))}</strong> · ${f(row.n)} pairs</span>`
-    const outcome = table(['Outcome', ...qualityRepeatHeaders], [
+    const outcome = () => table(['Outcome', ...qualityRepeatHeaders], [
       ...(row.quality ? [qualityRepeatAccuracy(row.quality)] : []),
       ...qualityRepeatStatus(row.status)
     ])
-    if (!row.quality) return fold(`${name} · ungraded`, outcome)
+    if (!row.quality) return fold(`${name} · ungraded`, outcome, { key })
 
     const [original, replay] = benchmarkRepeatPoints(row)
     const plot = benchmarkEffectTrack(edge, [[original, 'effect-original'], [replay, 'effect-repeat']], [original, replay])
-    const details = table(['GLP comparison', 'Effect (pp)', 'Paired 95% interval (pp)'],
-      qualityRepeatEffects(row.quality).map(([label, effect, better]) => [label, coloredDelta(effect.pp,better), ci(effect.ci95_pp)]))
-    const flips = table(['Correctness flips', 'GLP off', 'GLP on'], qualityRepeatFlips(row.quality.same_arm_accuracy_flips))
-    return fold(`<span class="repeatline">${name}${plot}<span>${coloredDelta(original,'higher')} → ${coloredDelta(replay,'higher')} pp</span></span>`, outcome + details + flips)
+    return fold(`<span class="repeatline">${name}${plot}<span>${coloredDelta(original,'higher')} → ${coloredDelta(replay,'higher')} pp</span></span>`, () =>
+      outcome()
+      + table(['GLP comparison', 'Effect (pp)', 'Paired 95% interval (pp)'],
+        qualityRepeatEffects(row.quality).map(([label, effect, better]) => [label, coloredDelta(effect.pp,better), ci(effect.ci95_pp)]))
+      + table(['Correctness flips', 'GLP off', 'GLP on'], qualityRepeatFlips(row.quality.same_arm_accuracy_flips)), { key })
   }
 
-  function renderRepeat(state) {
+  function renderRepeat(state, fold) {
     const run = R.by_temperature[state.t]
     const { scored_cases: scored, all_cases: all, diagnostic_cases: diagnostic } = run
     const effects = qualityRepeatEffects(scored.accuracy)
@@ -556,29 +557,29 @@
         return [i?'Repeat':'Original subset',pct(off),comparedOn(off,on,'higher',2,pct(on))]
       }))
       + note('The intervals reflect prompt-level uncertainty. One repeat cannot establish how much scores typically vary across runs.')
-      + fold('How much can the random sample change the result?',sampleVariation(state.t))
+      + fold('How much can the random sample change the result?', () => sampleVariation(state.t))
       + heading('Same setting, second run','2,144 scored prompts')
       + intro('Between runs, grades changed on '+['off','on'].map(arm=>{
           const flips=scored.accuracy.same_arm_accuracy_flips[arm]
           return f(flips.correct_to_miss+flips.miss_to_correct)+' questions with GLP '+arm
         }).join(' and ')+'.')
       + qualityRepeatSameArm(scored, scored.accuracy)
-      + fold('All prompts, including diagnostics',qualityRepeatSameArm(all)+table(['All outcomes', ...qualityRepeatHeaders],qualityRepeatStatus(all.status))
+      + fold('All prompts, including diagnostics', () => qualityRepeatSameArm(all)+table(['All outcomes', ...qualityRepeatHeaders],qualityRepeatStatus(all.status))
         + note('The repeat used 32 slots. The comparison checks exact visible text and ordered tool calls, including call types, function names and arguments. It ignores call IDs. Token sequences include reasoning.'))
-      + fold('Finish status and cutoffs', table(['Scored outcome', ...qualityRepeatHeaders], qualityRepeatStatus(scored.status))
+      + fold('Finish status and cutoffs', () => table(['Scored outcome', ...qualityRepeatHeaders], qualityRepeatStatus(scored.status))
         + note(esc(R.review_note)))
-      + fold(`Ungraded diagnostics (${f(diagnostic.n)} pairs)`,
-        qualityRepeatSameArm(diagnostic) + table(['Diagnostic outcome', ...qualityRepeatHeaders], qualityRepeatStatus(diagnostic.status)))
-      + fold(`DFlash counters across ${f(all.n)} pairs`, qualityRepeatDrafter(all.dflash_common_valid, run.dflash_without_mmlu_pro))
+      + fold(`Ungraded diagnostics (${f(diagnostic.n)} pairs)`, () =>
+        qualityRepeatSameArm(diagnostic) + table(['Diagnostic outcome', ...qualityRepeatHeaders], qualityRepeatStatus(diagnostic.status)), { key: 'diagnostic-outcomes' })
+      + fold(`DFlash counters across ${f(all.n)} pairs`, () => qualityRepeatDrafter(all.dflash_common_valid, run.dflash_without_mmlu_pro), { key: 'repeat-dflash' })
       + heading('Repeat by benchmark','GLP effect · original subset → repeat')
       + note('Each line connects the original and repeat results for the same prompts. Values to the right of zero favor GLP. Open a row for the unadjusted 95% intervals. A dash means every resample gave the same result.')
       + '<div class="repeat-key"><span><i class="effect-marker effect-original" aria-hidden="true"></i>Original subset</span>'
       + '<span><i class="effect-marker effect-repeat" aria-hidden="true"></i>Repeat</span></div>'
       + '<div class="repeatlist"><div class="repeatline repeat-titles"><span>Benchmark</span>'
       + benchmarkEffectAxis(edge) + '<span>Original → repeat</span></div>'
-      + workloads.filter(([, row]) => row.quality).map(([key, row]) => qualityRepeatWorkload(key, row, edge)).join('') + '</div>'
+      + workloads.filter(([, row]) => row.quality).map(([key, row]) => qualityRepeatWorkload(key, row, fold, edge)).join('') + '</div>'
       + heading('Ungraded diagnostics')
-      + workloads.filter(([, row]) => !row.quality).map(([key, row]) => qualityRepeatWorkload(key, row)).join('')
+      + workloads.filter(([, row]) => !row.quality).map(([key, row]) => qualityRepeatWorkload(key, row, fold)).join('')
       + heading('Implications for deployment')
       + intro('<strong>Running without GLP delivered higher throughput on this workload.</strong> The accuracy results show no clear advantage for either setting. The evaluation did not measure which responses people preferred.')
   }
@@ -702,7 +703,7 @@
       + note('Both settings used the same prompts. The test used T=0 and a 512-token response limit. An exact reply recovers all 16 codes.')
   }
 
-  function renderContext(state) {
+  function renderContext(state, fold) {
     const recall = P.recall_by_target_prompt_tokens
     const sizes = [
       ['4096', '4K'], ['32768', '32K'], ['131072', '128K'],
@@ -725,9 +726,9 @@
         state, {label:'Time to first token', unit:isCold?'s':'ms', top:isCold?400:60, digits:isCold?3:1,
           relative:true, better:'lower', changeDigits:1, changeSuffix:'%'})
       + note('Time to first token excludes queue time.')
-      + fold('Prompt sizes, depth and cache', recallDetails(state, sizes, recall[state.recallSize]))
+      + fold('Prompt sizes, depth and cache', () => recallDetails(state, sizes, recall[state.recallSize]))
       + fold('How to read the recall results',
-        note('The 512K test targets 524,288 tokens. At 1M, the cold recall gap came from the prompt with codes spread throughout the text.'))
+        () => note('The 512K test targets 524,288 tokens. At 1M, the cold recall gap came from the prompt with codes spread throughout the text.'))
       + heading('Predicting the next token')
       + contextMetrics(fidelity, [
         ['Perplexity', 'perplexity', 4, 'lower'],
@@ -735,10 +736,10 @@
       ])
       + note('On nine fixed documents, GLP raised next-token perplexity by ' + pct(fidelity.delta_perplexity_pct) + '. Both settings made the same first choice at '
         + pct(fidelity.top1_agreement_pct) + ' of scored positions.')
-      + fold('Fidelity by document',table(['Document','Tokens','PPL off','PPL on','Δ NLL','Top-1 agreement'],
+      + fold('Fidelity by document', () => table(['Document','Tokens','PPL off','PPL on','Δ NLL','Top-1 agreement'],
         P.fidelity_documents.map(v=>[esc(v.id.replace(/^fid-/,'').replaceAll('-',' ')),f(v.tokens),f(v.off.perplexity,3),comparedOn(v.off.perplexity,v.on.perplexity,'lower',3),coloredDelta(v.delta_nll,'lower',5),pct(v.top1_agreement_pct)]))
         +note('Both settings used the same fixed text to measure negative log likelihood (NLL). PPL stands for perplexity.'))
-      + fold('Fidelity sample and paired interval', table(['Metric', 'Result'], [
+      + fold('Fidelity sample and paired interval', () => table(['Metric', 'Result'], [
         ['Matched documents', f(fidelity.matched_docs)],
         ['Scored tokens', f(fidelity.tokens)],
         ['Top-1 agreements', f(fidelity.top1_agreement_count)],
@@ -757,7 +758,7 @@
         [arm, f(result.by_arm[arm].ok), f(result.by_arm[arm].length ?? 0)]))
   }
 
-  function evidenceTuning(sweep) {
+  function evidenceTuning(sweep, fold) {
     const arms = ['off', 'on']
     return note('The sweep selected ' + f(sweep.selected_concurrency)
       + ' slots based on how many tokens per second the engine sustained while refilling slots. Time with slots occupied and the time for a full replay supported that choice.')
@@ -787,13 +788,13 @@
             comparedOn(off && (off.completion.status.length ?? 0),completion.status.length ?? 0,'lower'),
             comparedOn(off && 100 * off.completion.acceptance,acceptance,'higher',2,pct(acceptance))]
         })))
-      + fold('Selection replay and forecasts', table(['Clients', 'Wall (s)', 'Tok/s', 'Refill tok/s', 'Correct', 'Cutoffs'],
+      + fold('Selection replay and forecasts', () => table(['Clients', 'Wall (s)', 'Tok/s', 'Refill tok/s', 'Correct', 'Cutoffs'],
         Object.values(sweep.selection_trials).map(row => [f(row.concurrency), f(row.seconds, 1), f(row.generated_tps, 1),
           f(row.mean_refill_tps, 1), f(row.correct) + '/' + f(row.graded), f(row.cutoffs)]))
         + table(['Projected quality scenario', 'Hours'],
           [['Occupied slots', 'occupied'], ['Refill', 'refill'], ['Short-queue wall time', 'short_queue_wall']]
             .map(([label, key]) => [label, f(sweep.projected_quality_hours.quality_scenario_hours[key], 2)])))
-      + fold('Tuning method and interrupted trials', evidenceList([
+      + fold('Tuning method and interrupted trials', () => evidenceList([
         ...sweep.notes,
         ...sweep.excluded_attempts.map(attempt => attempt.reason + (attempt.replies ? ' Recorded replies before restart ' + f(attempt.replies) + '.' : ''))
       ]))
@@ -830,8 +831,6 @@
   }
 
   function evidencePower(timeline) {
-    if (!timeline?.segments?.length) return ''
-
     const binMs = timeline.bin_seconds * 1000
     const segments = timeline.segments.map(segment => ({
       ...segment, start: Date.parse(segment.start_utc), end: Date.parse(segment.end_utc)
@@ -843,8 +842,6 @@
       return { label: segment.label, from, to: Math.min(from + binMs, segment.end), watts }
     }))
     const bins = recordings.flat()
-    if (!bins.length) return ''
-
     const step = Math.max(50, Math.ceil(Math.max(...bins.map(bin => bin.watts)) / 250) * 50)
     const x = time => 100 * (time - start) / (end - start)
     const y = watts => 100 - watts / step * 20
@@ -874,11 +871,7 @@
     }).join('')
 
     function selectPowerBin(event) {
-      const target = event.target
-      const chart = target.closest('.power-timeline')
-      if (!chart) return
-      const plot = chart.querySelector('.power-plot')
-      const slider = chart.querySelector('input')
+      const { target } = event
       let index = Number(slider.value)
       if (target === plot && (event.type === 'pointermove' || event.type === 'click')) {
         if (event.type === 'pointermove' && event.pointerType === 'touch') return
@@ -891,8 +884,6 @@
       }
 
       const bin = bins[index]
-      const marker = plot.querySelector('.power-marker')
-      const readout = chart.querySelector('.power-readout')
       marker.hidden = !bin
       if (!bin) {
         readout.firstElementChild.textContent = 'No recorded power'
@@ -908,12 +899,9 @@
       readout.lastElementChild.textContent = interval(bin)
     }
 
-    for (const type of ['pointermove', 'click', 'input', 'focusin']) {
-      root.addEventListener(type, selectPowerBin)
-    }
-
-    return '<div class="power-timeline">'
-      + '<div class="power-axis">Mean GPU board power (W)</div>'
+    const chart = document.createElement('div')
+    chart.className = 'power-timeline'
+    chart.innerHTML = '<div class="power-axis">Mean GPU board power (W)</div>'
       + '<div class="power-chart"><div class="power-y" aria-hidden="true">'
       + levels.map(watts => '<span style="top:' + y(watts) + '%">' + f(watts) + '</span>').join('')
       + '</div><div class="power-plot"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
@@ -928,10 +916,19 @@
       + ' aria-valuetext="' + esc(value(bins[0]) + ', ' + interval(bins[0])) + '" aria-describedby="power-timeline-note">'
       + '<p class="note" id="power-timeline-note">' + f(timeline.sample_count) + ' samples averaged over '
       + f(timeline.bin_seconds) + '-second intervals, weighted by time. The last interval in each recording may be shorter. '
-      + 'Blank intervals have no samples. Hover or tap the plot, or use the slider to inspect recorded intervals.</p></div>'
+      + 'Blank intervals have no samples. Hover or tap the plot, or use the slider to inspect recorded intervals.</p>'
+    const plot = chart.querySelector('.power-plot')
+    const slider = chart.querySelector('input')
+    const marker = plot.querySelector('.power-marker')
+    const readout = chart.querySelector('.power-readout')
+    for (const type of ['pointermove', 'click', 'input', 'focusin']) {
+      chart.addEventListener(type, selectPowerBin)
+    }
+    return chart
   }
 
-  const powerTimeline = evidencePower(D.usage_and_cost.power_timeline)
+  const powerData = D.usage_and_cost.power_timeline
+  let powerTimeline
 
   function queueChart(sweep, state) {
     const natural = state.queueMode === 'natural'
@@ -955,7 +952,7 @@
       })
   }
 
-  function renderRun(state) {
+  function renderRun(state, fold) {
     const study = D.study
     const usage = D.usage_and_cost
     const total = usage.total_recorded
@@ -965,15 +962,6 @@
     const early = exploration.early_pilot
     const standard = exploration.standard_pilot
     const repeat = usage.repeat
-    const earlyRows = [['Both', 'all'], ['T=0', '0'], ['T=1', '1']].flatMap(([label, key]) => ['off', 'on'].map(arm => {
-      const get = arm => key === 'all' ? early.by_arm[arm].all : early.by_arm[arm].by_temperature[key]
-      const row = get(arm)
-      const off = arm === 'on' ? get('off') : undefined
-      return [label, arm, comparedOn(off?.correct,row.correct,'higher',0,f(row.correct) + '/' + f(row.quality_n)),
-        comparedOn(off && (off.status.length ?? 0),row.status.length ?? 0,'lower'),
-        comparedOn(off?.acceptance_pct,row.acceptance_pct,'higher',2,pct(row.acceptance_pct)),
-        comparedOn(off?.generated_per_round,row.generated_per_round,'higher',2)]
-    }))
 
     return intro('Across 11 hours and 11 minutes of power logging, the GPU used <strong>'+f(total.gpu_kwh,2)+' kWh</strong>, costing <strong>€'+f(total.gpu_eur,2)+'</strong> at €0.28 per kWh. This excludes the rest of the system, power supply losses and gaps between recording periods.')
       + heading('Main run and repeat')
@@ -987,22 +975,23 @@
         ['Matched quality repeat', f(repeat.recorded), '2,144 scored + 165 diagnostic per setting and temperature']
       ],'coverage')
       + note('The main run covered '+f(usage.recorded_before_repeat.primary.n)+' measured requests and the repeat covered '+f(repeat.recorded)+'. Another '+f(total.requests - usage.recorded_before_repeat.primary.n - repeat.recorded)+' requests from warmups, pilots and tuning brought the total to '+f(total.requests)+' requests and '+f(total.tokens)+' input and output tokens.')
-      + fold('Token usage and electricity by phase',evidenceUsage(usage))
-      + (powerTimeline ? fold('GPU power timeline', powerTimeline) : '')
+      + fold('Token usage and electricity by phase', () => evidenceUsage(usage))
+      + (powerData?.segments?.some(segment => segment.mean_watts.length)
+        ? fold('GPU power timeline', () => powerTimeline ??= evidencePower(powerData)) : '')
       + heading('Protocol and audit')
       + note('The strict quality audit failed because ' + f(coverage.status.invalid)
         + ' MMLU replies were empty. Those replies and cutoffs count as misses. The DFlash analysis excludes ' + f(coverage.excluded_drafter_pairs) + ' pairs with inconsistent counters.')
-      + fold('Setup and scoring', note('Quality used ' + f(study.primary_quality_concurrency)
+      + fold('Setup and scoring', () => note('Quality used ' + f(study.primary_quality_concurrency)
         + ' engine slots and 33 client workers with one request queued for refills. Both settings used the same main model, assistant, prompt format and seed '
         + f(study.quality_seed) + ', with matched prompts and a cold prompt cache. The natural quality queue interleaved both temperatures. Context and fixed-length speed used a four-slot engine.')
         + table(['Policy', 'Top-p', 'Top-k'], Object.entries(study.sampling).map(([t, policy]) =>
           ['T=' + t, f(policy.top_p, 2), policy.top_k < 0 ? 'Disabled' : f(policy.top_k)]))
         + note(esc(D.metric_definitions.primary.accuracy) + ' ' + esc(D.metric_definitions.primary.limits)))
-      + fold('Workload counts', table(['Benchmark', 'Main per arm and policy', 'Repeat per arm and policy'],
+      + fold('Workload counts', () => table(['Benchmark', 'Main per arm and policy', 'Repeat per arm and policy'],
         Object.entries(R.sample_counts_by_workload).map(([key, counts]) => [
           taskName(key), f(counts.original), f(counts.sample)
         ])))
-      + fold('Audit counts and limitations', table(['Arm and policy', 'Normal', 'Cutoffs', 'Invalid', 'Errors'],
+      + fold('Audit counts and limitations', () => table(['Arm and policy', 'Normal', 'Cutoffs', 'Invalid', 'Errors'],
         ['off-t0', 'on-t0', 'off-t1', 'on-t1'].map(key => {
           const row = coverage.by_arm_temperature[key]
           const off = key.startsWith('on-') ? coverage.by_arm_temperature['off-' + key.slice(-2)] : undefined
@@ -1013,25 +1002,34 @@
           + f(P.context_attempts.attempts) + ' attempts with ' + f(P.context_attempts.failed) + ' failures and '
           + f(P.context_attempts.retried) + ' retries.')
         + evidenceList(audit.limitations))
-      + fold('Repeat protocol and status', table(['Normal', 'Cutoffs', 'Invalid', 'Warmups'], [
+      + fold('Repeat protocol and status', () => table(['Normal', 'Cutoffs', 'Invalid', 'Warmups'], [
         [f(repeat.status.ok), f(repeat.status.length), f(repeat.status.invalid), f(repeat.warmups_separate.requests)]
       ]) + note(esc(R.review_note)) + evidenceList([
         'The repeat used a fixed 30% selection within each workload, with the original seed and prompts.',
         ...R.limitations
       ]))
-      + fold('Power during the 32-slot queue',vs(usage.gpu_before_repeat.primary_quality_blocks,[
+      + fold('Power during the 32-slot queue', () => vs(usage.gpu_before_repeat.primary_quality_blocks,[
           ['GPU utilization, %','gpu_pct',2],['Mean power, W','mean_watts',1,'lower'],['Energy, kWh','kwh',3,'lower'],['Wh per request','wh_per_request',4,'lower']
         ]) + note('Each setting served 15,396 requests. Power was sampled every two seconds. The table excludes warmups and engine changes.'))
       + heading('Exploration, pilots and tuning')
       + note('With natural stops, throughput rose from 50.7 to 77.6 requests per minute across both GLP settings as concurrency increased from 4 to 32. Accuracy scores exclude these trials and partial runs.')
       + queueChart(exploration.concurrency_sweep, state)
-      + fold('Early exploration', evidenceExploration(exploration.early_exploration))
-      + fold('Partial four-slot run', evidenceExploration(exploration.partial_four_slot))
-      + fold('Early pilot', note(f(early.paired) + ' request pairs across ' + f(early.distinct_questions)
+      + fold('Early exploration', () => evidenceExploration(exploration.early_exploration))
+      + fold('Partial four-slot run', () => evidenceExploration(exploration.partial_four_slot))
+      + fold('Early pilot', () => note(f(early.paired) + ' request pairs across ' + f(early.distinct_questions)
         + ' questions. Projected main quality time at four slots was ' + f(early.projected_quality_hours, 2) + ' h.')
-        + table(['Policy', 'GLP', 'Correct', 'Cutoffs', 'Acceptance', 'Generated/round'], earlyRows)
+        + table(['Policy', 'GLP', 'Correct', 'Cutoffs', 'Acceptance', 'Generated/round'],
+          [['Both', 'all'], ['T=0', '0'], ['T=1', '1']].flatMap(([label, key]) => ['off', 'on'].map(arm => {
+            const get = arm => key === 'all' ? early.by_arm[arm].all : early.by_arm[arm].by_temperature[key]
+            const row = get(arm)
+            const off = arm === 'on' ? get('off') : undefined
+            return [label, arm, comparedOn(off?.correct,row.correct,'higher',0,f(row.correct) + '/' + f(row.quality_n)),
+              comparedOn(off && (off.status.length ?? 0),row.status.length ?? 0,'lower'),
+              comparedOn(off?.acceptance_pct,row.acceptance_pct,'higher',2,pct(row.acceptance_pct)),
+              comparedOn(off?.generated_per_round,row.generated_per_round,'higher',2)]
+          })))
         + note('Six cases per workload with both temperatures. The forecast excludes launches, scoring, speed, context and fidelity.'))
-      + fold('Standard pilot', note(f(standard.measured.paired_requests) + ' request pairs. Projected main quality time at four slots was '
+      + fold('Standard pilot', () => note(f(standard.measured.paired_requests) + ' request pairs. Projected main quality time at four slots was '
         + f(standard.quality_hours, 2) + ' h. The scheduling scenario with overhead ranged from '
         + f(standard.scenario_hours[0], 2) + ' to ' + f(standard.scenario_hours[1], 2) + ' h.')
         + table(['Policy', 'GLP', 'Usable pairs', 'Acceptance', 'Tokens/round', 'Decode tok/s'],
@@ -1043,7 +1041,7 @@
               comparedOn(off?.per_stream_decode_tps,value.per_stream_decode_tps,'higher',1)]
           })))
         + note('Each arm had ' + f(standard.measured.status.off.length) + ' cutoffs. The projection weighted observed first-token and decode time by workload. Many pilot groups had one item.'))
-      + fold('Concurrency tuning', evidenceTuning(exploration.concurrency_sweep))
+      + fold('Concurrency tuning', () => evidenceTuning(exploration.concurrency_sweep, fold))
   }
 
   const renderers = {
@@ -1059,38 +1057,51 @@
   for (const [id, render] of Object.entries(renderers)) {
     const container = root.querySelector('#' + id + ' .section-results')
     if (!container) return
-    sections.set(container, { render, settings: { ...defaults } })
+    sections.set(container, { render, settings: { ...defaults }, bodies: new Map(), expanded: new Set() })
   }
 
-  function eachDetail(container, visit) {
-    const keys = new Map()
-    for (const detail of container.querySelectorAll('details')) {
-      const summary = detail.querySelector('summary')
-      const label = detail.dataset.id ?? summary.textContent.split(' · ')[0].replace(/[\d,]+(?= pairs)/g, '').trim()
-      const parent = detail.parentElement.closest('details')
-      const key = JSON.stringify([keys.get(parent), label])
-      keys.set(detail, key)
-      visit(detail, key)
+  function sectionMarkup({ render, settings, bodies, expanded }) {
+    bodies.clear()
+    const fold = (label, body, { id, key = id ?? label } = {}) => {
+      bodies.set(key, body)
+      return '<details data-fold="' + esc(key) + '"' + (id ? ' data-id="' + esc(id) + '"' : '')
+        + (expanded.has(key) ? ' open' : '') + '><summary>' + label + '</summary></details>'
     }
+    return render(settings, fold)
+  }
+
+  function mountDetail(detail, bodies) {
+    if (detail.childElementCount > 1) return
+    const inside = document.createElement('div')
+    inside.className = 'inside'
+    const body = bodies.get(detail.dataset.fold)()
+    if (typeof body === 'string') inside.innerHTML = body
+    else inside.append(body)
+    detail.append(inside)
+    for (const child of inside.querySelectorAll('details[data-fold][open]')) mountDetail(child, bodies)
   }
 
   function renderSection(container) {
-    const { render, settings } = sections.get(container)
-    const timeline = container.querySelector('.power-timeline')
-    const expanded = new Map()
-    eachDetail(container, (detail, key) => expanded.set(key, detail.open))
-
-    container.innerHTML = render(settings)
-    if (timeline) container.querySelector('.power-timeline').replaceWith(timeline)
-    eachDetail(container, (detail, key) => {
-      if (expanded.has(key)) detail.open = expanded.get(key)
-    })
+    const section = sections.get(container)
+    // Keep saved states for disclosures absent from this view, including children of closed parents.
+    for (const detail of container.querySelectorAll('details[data-fold]')) {
+      const key = detail.dataset.fold
+      if (detail.open) section.expanded.add(key)
+      else section.expanded.delete(key)
+    }
+    container.innerHTML = sectionMarkup(section)
+    for (const detail of container.querySelectorAll('details[data-fold][open]')) mountDetail(detail, section.bodies)
   }
 
-  const initialSections = Array.from(sections, ([container, { render, settings }]) => [
-    container, render(settings)
-  ])
+  const initialSections = Array.from(sections, ([container, section]) => [container, sectionMarkup(section)])
   for (const [container, html] of initialSections) container.innerHTML = html
+
+  root.addEventListener('toggle', event => {
+    const detail = event.target
+    if (!detail.matches('details[data-fold][open]')) return
+    const section = sections.get(detail.closest('.section-results'))
+    mountDetail(detail, section.bodies)
+  }, true)
 
   const key = root.querySelector('#key')
   if (key) key.innerHTML = legend()
