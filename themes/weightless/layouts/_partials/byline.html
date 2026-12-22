@@ -1,14 +1,21 @@
 <div class="byline">
   {{ range .GetTerms "author" }}
-    <a class="byline-author" href="{{ .RelPermalink }}" rel="author">
+    {{ if .Params.affiliation }}<div class="byline-credit">{{ end }}
+    <a class="byline-author" href="{{ .Params.profile | default .RelPermalink }}" rel="author">
       {{ partial "author-avatar.html" . }}
       <span>{{ .Title }}</span>
     </a>
+    {{ with .Params.affiliation }}
+      <span>@ <a class="byline-author" href="{{ .url }}">{{ .name }}</a></span>
+    {{ end }}
+    {{ if .Params.affiliation }}</div>{{ end }}
   {{ end }}
   <div class="entry-meta">
     {{ if .Draft }}<strong>Draft</strong>{{ end }}
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
-    <span>·</span>
-    <span>{{ .ReadingTime }} min read</span>
+    {{ if not .Params.hideReadingTime }}
+      <span>·</span>
+      <span>{{ .ReadingTime }} min read</span>
+    {{ end }}
   </div>
 </div>

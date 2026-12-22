@@ -24,9 +24,21 @@
   <div class="post-layout">
     <div class="prose">{{ .Content }}</div>
     <aside class="post-aside">
-      {{ if .Fragments.Headings }}
+      {{ if and .Fragments .Fragments.Headings }}
         <h2 class="kicker">On this page</h2>
         {{ .TableOfContents }}
+      {{ else if not .Fragments }}
+        {{/* HTML posts have no Hugo fragments. Use their linked headings. */}}
+        {{ with findRESubmatch `<h2 id="([^"]+)">([^<]+)</h2>` .Content }}
+          <h2 class="kicker">On this page</h2>
+          <nav id="TableOfContents">
+            <ul>
+              {{ range . }}
+                <li><a href="#{{ index . 1 }}">{{ index . 2 | htmlUnescape }}</a></li>
+              {{ end }}
+            </ul>
+          </nav>
+        {{ end }}
       {{ end }}
       {{ if not site.Params.repositoryPrivate }}
         <a href="{{ site.Params.repository }}/edit/main/content/{{ .File.Path }}">Suggest an edit ↗</a>
