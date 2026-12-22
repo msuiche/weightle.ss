@@ -26,9 +26,7 @@
   .delta-worse { color: light-dark(#b3293b, #ff858d); }
 
   > header { margin-bottom: 20px; }
-  > header figure { margin: 0 0 16px; }
-  > header img { display: block; width: 100%; height: auto; margin: 0; }
-  > header figcaption { margin-top: 6px; text-align: right; color: var(--study-muted); font-size: .82em; }
+  > header img { display: block; width: 100%; height: auto; margin: 0 0 16px; }
   > header p {
     color: color-mix(in srgb, var(--study-text) 80%, var(--study-muted));
     font-size: clamp(16px, 1.9vw, 20px);
