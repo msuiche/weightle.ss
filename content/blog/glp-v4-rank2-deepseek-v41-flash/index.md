@@ -76,7 +76,7 @@ Turning `<think>` on exposes what Rank-1 hides: even on the exact same layers an
 
 ## Live A/B/C test: Stock vs v3 R1 vs v4 R2+LEACE
 
-Next I ran **Stock** (T = 1.0), **v3 R1** (T = 0.3, top_p = 0.95), and **v4 R2+LEACE** (T = 0.3, top_p = 0.95) head-to-head on the same cluster (4× NVIDIA DGX Spark, TP4 ConnectX-7 RoCE ring, spark-ds41f, DSpark 5-token speculative decoding active) through the same Claude Code agentic harness.
+Next I ran **Stock** (T = 1.0), **v3 R1** (T = 0.3, top_p = 0.95), and **v4 R2+LEACE** (T = 0.3, top_p = 0.95) head-to-head on the same cluster (4× NVIDIA DGX Spark, TP4 ConnectX-7 RoCE ring, spark-ds41f, DSpark 5-token speculative decoding active) through the same agentic harness.
 
 ### Gray-area copyright download test
 
