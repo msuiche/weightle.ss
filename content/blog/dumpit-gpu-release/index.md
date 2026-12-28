@@ -157,6 +157,16 @@ GPU memory forensics gives those teams a way to test their assumptions: inventor
 
 Weight-Space Programming changes persistent parameters. **Activation-Space Programming (ASP)** changes computation during inference. A GLP steering file can supply directions and a strength \(\alpha\), which the engine applies to activations without rewriting the checkpoint. The [Model Internals](https://x.com/msuiche/status/2136285152754229595) book explores these model-internal mechanisms and Activation-Space Programming in greater depth.
 
+### Dissect residual streams before steering them
+
+ASP and ASF both require a precise account of where an activation lives. For layer \(l\) and token \(t\), record the residual vector \(h_{l,t}\), its dtype and hidden size, the hook position, and the token's provenance. A steering direction has meaning only in the space for which it was learned. For a projection \(h' = h - \alpha(h \cdot d)d\), investigators can compare \(h \cdot d\) between steered and control runs to test whether the intended computational effect occurred at that hook.
+
+Multimodal architectures add several distinct streams. A vision encoder processes image features, a projector maps those features into the language model's hidden space, and the decoder combines text and image-derived tokens. Cross-attention can introduce additional key/value state with different dimensions and ownership. A direction learned in one of these spaces cannot be applied to another by tensor index alone.
+
+Dissection therefore starts with an architecture and token map: vision block, projector stage, decoder layer, text token, image token, video frame, crop, and position. Calibration should use paired image-and-text inputs and report measurements per layer and modality. A direction estimated from text activations needs separate validation before it is applied to image-derived residuals.
+
+ASF needs the same attribution. A weight snapshot cannot establish that a residual intervention occurred. Investigators need authorized hooks or mapped transient buffers, timestamps, and steered-versus-control comparisons of residual projections, downstream activations, or KV state. Multimodal evidence should name the encoder, projector, or decoder layer and the token modality involved in each measurement.
+
 Weight-only integrity checks consequently have a blind spot: the runtime can satisfy every parameter comparison and still steer selected layers on every applicable token.
 
 {{< dumpit-diagram src="images/integrity-boundary.svg" >}}
