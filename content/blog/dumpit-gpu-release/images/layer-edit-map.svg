@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+  <title id="title">Recovered weight-edit map across 52 transformer layers</title>
+  <desc id="desc">Layers 7 through 44 contain changes to attention output and feed-forward down projection matrices. Compared matrices in layers 0 through 6 and 45 through 51 match the stock-derived Q8 reference.</desc>
+  <style>
+    :root { color: #1d2733; }
+    text {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      fill: currentColor;
+    }
+    .title { font-size: 26px; font-weight: 700; letter-spacing: -0.45px; }
+    .subtitle { font-size: 13px; fill: currentColor; opacity: 0.68; }
+    .head { font-size: 17px; font-weight: 700; }
+    .side-label { font-size: 15px; }
+    .body { font-size: 14px; }
+    .small { font-size: 12px; fill: currentColor; opacity: 0.68; }
+    .annotation { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; font-weight: 700; fill: var(--c2, #8250df); }
+    .match { fill: none; stroke: var(--c1, #007f8b); stroke-width: 2; }
+    .changed { fill: none; stroke: var(--c2, #8250df); stroke-width: 2.5; }
+    .match-text { fill: var(--c1, #007f8b); }
+    .changed-text { fill: var(--c2, #8250df); }
+    .guide { fill: none; stroke: var(--c2, #8250df); stroke-width: 1.25; opacity: 0.65; }
+    .divider { stroke: currentColor; stroke-width: 1; opacity: 0.25; }
+    .match-rail { stroke: var(--c1, #007f8b); stroke-width: 3; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #e6edf3; }
+      .match, .match-rail { stroke: var(--c1, #4cc9d4); }
+      .changed, .guide { stroke: var(--c2, #b79af5); }
+      .match-text { fill: var(--c1, #4cc9d4); }
+      .changed-text, .annotation { fill: var(--c2, #b79af5); }
+    }
+  </style>
+
+  <text x="36" y="40" class="title">Muse-Glimmer provenance: <tspan class="changed-text">76 changed matrices</tspan></text>
+  <text x="36" y="67" class="subtitle">Stock BF16 → deterministic Q8_0 reference versus complete live Q8_0 VRAM payloads</text>
+  <line x1="36" y1="86" x2="924" y2="86" class="divider"/>
+  <path d="M36 86H94" class="changed" stroke-linecap="round"/>
+
+  <path d="M68 110H173V172H68Q60 172 60 164V118Q60 110 68 110Z" class="match"/>
+  <rect x="173" y="110" width="614" height="62" class="changed"/>
+  <path d="M787 110H892Q900 110 900 118V164Q900 172 892 172H787Z" class="match"/>
+  <text x="116.5" y="147" text-anchor="middle" class="head side-label match-text">Layers 0–6</text>
+  <text x="480" y="147" text-anchor="middle" class="head changed-text">Layers 7–44</text>
+  <text x="843.5" y="147" text-anchor="middle" class="head side-label match-text">Layers 45–51</text>
+
+  <path d="M173 172V184H787V172M480 184V198" class="guide"/>
+  <text x="480" y="220" text-anchor="middle" class="annotation">attn_output.weight + ffn_down.weight</text>
+  <text x="480" y="244" text-anchor="middle" class="small">2 matrices × 38 layers = 76 changed payloads</text>
+
+  <line x1="60" y1="266" x2="900" y2="266" class="divider"/>
+  <line x1="60" y1="278" x2="60" y2="294" class="match-rail"/>
+  <text x="74" y="291" class="body match-text" font-weight="700">Compared matrices match stock-derived Q8_0</text>
+  <text x="60" y="315" class="small">209 norm vectors and the LM head also match at comparison resolution.</text>
+  <text x="60" y="337" class="small">626 complete tensor payloads compared; unmapped tensors remain excluded.</text>
+</svg>
