@@ -83,7 +83,7 @@ a.entry:hover .entry-arrow, .entry-story:hover + .entry-arrow { transform: trans
 .prose li + li { margin-top: .4em; }
 .prose blockquote { border-left: 2px solid var(--cyan); padding-left: 1em; font-style: italic; }
 .prose img { max-width: 100%; height: auto; }
-.prose .inline-figure { display: block; }
+.prose .inline-figure { display: block; overflow-x: auto; }
 .prose .inline-figure svg { display: block; width: 100%; height: auto; }
 .prose .equation { overflow-x: auto; padding-block: .35em; }
 .prose .equation math { width: max-content; margin-inline: auto; }
@@ -103,6 +103,7 @@ a.entry:hover .entry-arrow, .entry-story:hover + .entry-arrow { transform: trans
   .post-aside { position: static; max-height: none; }
   .post-aside :is(h2, nav) { display: none; }
   .post-links { margin-top: 14px; }
+  .prose .inline-figure svg { width: 900px; max-width: none; }
   .journal-head, .post-head { padding-bottom: 26px; }
   .journal-actions { gap: 8px 18px; }
   #writing { margin-top: 48px; }

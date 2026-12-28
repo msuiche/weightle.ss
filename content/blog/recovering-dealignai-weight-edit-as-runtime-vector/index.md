@@ -8,7 +8,7 @@ description: "Captain Vector recovered 24 attention directions from DealignAI's 
 categories: ["AI", "Interpretability", "Security"]
 tags: ["GLP", "Captain Vector", "DealignAI", "DeepSeek", "Weight SVD", "Activation Steering", "Abliteration", "vLLM"]
 images:
-  - images/weight-surgery-vs-runtime.svg
+  - images/social-preview.png
 draft: false
 ---
 
@@ -42,7 +42,7 @@ The GLP is a behavioral approximation of the weight edit. Its 24 rank-1 directio
 
 ## Recovering the directions
 
-Both checkpoints use the same [NVIDIA DeepSeek V4.1 Flash 1017 NVFP4 base revision](https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/72f28f67a8a6e682a1072a4453ae8380d039b27b), including all 48 shards. DealignAI's [edited revision](https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4/tree/031bb958f0fe21c4fb943b261b73f778613b49db) has the same tensor layout and total byte count.
+Both checkpoints use the same [NVIDIA DeepSeek V4.1 Flash 1017 NVFP4 base revision](https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1), including all 48 shards. DealignAI's [edited revision](https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4/tree/652307efd6b989ed9c0bff928baf88334261b637) has the same tensor layout and total byte count.
 
 For each selected layer, Captain Vector forms the attention weight delta and takes the leading left-singular vector:
 
@@ -57,11 +57,19 @@ $$
 This uses weight reads and SVD. No harmful/harmless activation pairs, optimizer, or training run enters the derivation.
 
 ```sh
-python3 tools/captain-vector/captain_vector.py \
-  --model nvidia/DeepSeek-V4.1-Flash-1017-NVFP4 \
-  --edited dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4 \
-  --layers 12-35 --component attn \
-  --stream residual --dtype f32 --out dealign-nvfp4-attn.gguf
+BASE_SNAPSHOT=$(hf download nvidia/DeepSeek-V4.1-Flash-1017-NVFP4 \
+  --revision 3ae9c0d3fbbea5370bd06e679d22044db15883f1 \
+  --include "*.safetensors" "model.safetensors.index.json" "config.json")
+EDITED_SNAPSHOT=$(hf download dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-NVFP4 \
+  --revision 652307efd6b989ed9c0bff928baf88334261b637 \
+  --include "*.safetensors" "model.safetensors.index.json" "config.json")
+
+python3 tools/captain-vector/captain_vector.py recover \
+  "$BASE_SNAPSHOT" "$EDITED_SNAPSHOT" \
+  --modules attn.wo_b \
+  --revision 3ae9c0d3fbbea5370bd06e679d22044db15883f1 \
+  --base-repo nvidia/DeepSeek-V4.1-Flash-1017-NVFP4 \
+  --out dealign-nvfp4-attn.gguf
 
 python3 tools/captain-vector/captain_vector.py validate \
   dealign-nvfp4-attn.gguf

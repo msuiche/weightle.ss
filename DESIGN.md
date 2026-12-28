@@ -49,7 +49,7 @@ Use at most these three roles in a composition. Keep article headlines serif and
 - The sticky navigation is `78px` high. Keep touch targets at least `44px` high.
 - Major landing sections use `100px` vertical padding and a `1px solid var(--line)` separator.
 - Blog posts use a `1130px` container, with the article and `225px` table of contents separated into columns on wide screens.
-- Article images and inline SVGs stay within the prose column. Tables, equations, and code scroll horizontally when necessary instead of forcing page overflow.
+- Article images and inline SVGs stay within the prose column. Wide figures, tables, equations, and code scroll horizontally when necessary instead of forcing page overflow or shrinking figure labels below a readable size.
 - Collapse multi-column content at the existing `800px` and `820px` breakpoints rather than adding new breakpoint systems.
 
 ## Components and interaction
