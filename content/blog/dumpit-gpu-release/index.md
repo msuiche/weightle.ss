@@ -34,7 +34,7 @@ DumpIt GPU acquires memory through the NVIDIA driver's own UVM state. A small ke
 
 The NVIDIA driver is mandatory. DumpIt GPU does not install a second GPU driver or independently reconstruct the copy engine's state. The module pins `nvidia_uvm` while loaded; each driver update requires matching NVIDIA open-kernel-module sources and a rebuild.
 
-![Physical VRAM flows through the NVIDIA UVM copy engine into full acquisition, self-integrity verification, and base-reference provenance. Activation-Space Forensics remains a separate evidence domain.](images/acquisition-workflow.svg)
+{{< dumpit-diagram src="images/acquisition-workflow.svg" >}}
 
 The normal capture command takes no size argument and offers no partial-acquisition mode:
 
@@ -107,6 +107,8 @@ Complete payload comparisons established the stock runtime baseline. The analysi
 
 ## Recovering the uncensored model's layer edits
 
+The experiment uses [dealignai's Muse-Glimmer-1.5-30B-UNCENSORED-GGUF](https://huggingface.co/dealignai/Muse-Glimmer-1.5-30B-UNCENSORED-GGUF) to emulate a runtime with altered weights: uncensoring was already baked into the checkpoint before loading. The inference engine did not rewrite the model in memory, and the analysis makes no such claim. Physical acquisition tests whether those persistent edits can be recovered from VRAM and attributed to individual layers using the stock BF16 reference.
+
 The uncensored comparison required explicit handling of quantization. The first attempt compared stock NVFP4-derived values with a Q4_K_M runtime. All 626 comparable tensors differed numerically, and two independent rounding processes dominated ordinary error measurements. The results could rank deviations, but they could not attribute the differences cleanly to weight edits.
 
 A deterministic Q8_0 experiment removed that ambiguity. The uncensored runtime used Q8_0, while the base reference was the original stock BF16 checkpoint. DumpIt GPU converted each reference tensor with llama.cpp's 32-element `abs_max / 127` Q8_0 rule and compared the complete encoded payload against live VRAM. Before comparison, it normalized Q/K row permutations and GGUF norm conventions.
@@ -118,7 +120,7 @@ Across **626 complete tensor payloads and 28,170,907,648 bytes**, the comparison
 
 Every layer in that span had exactly those two changed matrices. All other compared matrix types matched the stock-derived Q8_0 payloads. At Q8_0 resolution, the LM head and all 209 compared norm vectors matched. The token embedding was not located and remained excluded.
 
-![The recovered edit map concentrates changes in attention-output and MLP down-projection matrices across layers 7–44.](images/layer-edit-map.svg)
+{{< dumpit-diagram src="images/layer-edit-map.svg" >}}
 
 ![DumpIt GPU comparing the stock BF16 reference with the uncensored Q8_0 runtime, printing changed tensors and the final human-readable provenance summary.](images/base-reference-provenance.gif)
 
@@ -147,7 +149,7 @@ Weight-Space Programming changes persistent parameters. **Activation-Space Progr
 
 Weight-only integrity checks consequently have a blind spot: the runtime can satisfy every parameter comparison and still steer selected layers on every applicable token.
 
-![Weight integrity, Activation-Space Programming, and Activation-Space Forensics answer different evidence questions.](images/integrity-boundary.svg)
+{{< dumpit-diagram src="images/integrity-boundary.svg" >}}
 
 A separate full verification of a GLP-enabled vLLM runtime tested that boundary experimentally. Instrumentation captured the engine's post-loading parameters after normal backend processing, and a fresh physical VRAM acquisition supplied the runtime evidence. Automatic mapping combined candidate signatures with allocation contexts; every verdict again required complete payload comparisons.
 

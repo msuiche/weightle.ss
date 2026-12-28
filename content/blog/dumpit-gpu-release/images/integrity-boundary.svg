@@ -2,7 +2,7 @@
   <title id="title">Weight integrity and activation-space evidence</title>
   <desc id="desc">Weight verification checks persistent model parameters. Activation-Space Programming changes runtime computation. Activation-Space Forensics examines artifacts, runtime state, and temporal evidence.</desc>
   <style>
-    :root { color: #1d2733; }
+    svg { color: inherit; }
     text {
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       fill: currentColor;
@@ -26,16 +26,6 @@
     .divider { stroke: currentColor; stroke-width: 1; opacity: 0.25; }
     .arrow { fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; opacity: 0.62; marker-end: url(#arrow); }
     .warning-rail { stroke: var(--warning, #bc4c00); stroke-width: 3; stroke-linecap: round; }
-    @media (prefers-color-scheme: dark) {
-      :root { color: #e6edf3; }
-      .weight, .weight-rail { stroke: var(--c2, #b79af5); }
-      .asp, .asp-rail { stroke: var(--accent, #8bc34a); }
-      .asf, .asf-rail { stroke: var(--c3, #e3b341); }
-      .weight-text { fill: var(--c2, #b79af5); }
-      .asp-text { fill: var(--accent, #8bc34a); }
-      .asf-text { fill: var(--c3, #e3b341); }
-      .warning-rail { stroke: var(--warning, #ff9d66); }
-    }
   </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">

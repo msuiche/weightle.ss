@@ -1,0 +1,5 @@
+{{ $src := .Get "src" }}
+{{ $resource := .Page.Resources.Get $src }}
+{{ if not $resource }}{{ errorf "Diagram resource not found: %s" $src }}{{ end }}
+{{ $svg := $resource.Content | replaceRE `^<svg ` `<svg style="display:block;width:100%;height:auto;margin:1rem 0" ` }}
+<div class="dumpit-diagram">{{ $svg | safeHTML }}</div>
