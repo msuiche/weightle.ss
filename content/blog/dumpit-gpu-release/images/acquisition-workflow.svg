@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
+  <title id="title">dumpit-gpu acquisition and integrity workflow</title>
+  <desc id="desc">Physical NVIDIA VRAM flows through the UVM copy engine into full acquisition, self-integrity verification, and base-reference provenance. Activation-space forensics is a separate evidence domain.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+    <style>
+      :root { color: #1f2328; }
+      @media (prefers-color-scheme: dark) { :root { color: #e6edf3; } }
+      text { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; fill: currentColor; }
+      .title { font-size: 25px; font-weight: 700; }
+      .head { font-size: 17px; font-weight: 700; }
+      .body { font-size: 14px; }
+      .small { font-size: 12px; fill: currentColor; opacity: 0.72; }
+      .box { fill: none; stroke: currentColor; stroke-width: 1.5; rx: 10; }
+      .source { fill: none; stroke: currentColor; stroke-width: 2.5; rx: 10; }
+      .flow { fill: none; stroke: currentColor; stroke-width: 1.6; marker-end: url(#arrow); }
+      .separator { stroke: currentColor; stroke-width: 1; opacity: 0.5; }
+      .scope { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 7 5; rx: 10; }
+      .accent { stroke: var(--accent, #4f8a10); }
+      .c1 { stroke: var(--c1, #007f8b); }
+      .c2 { stroke: var(--c2, #8250df); }
+      .c3 { stroke: var(--c3, #9a6700); }
+      .warning { stroke: var(--warning, #bc4c00); }
+    </style>
+  </defs>
+
+  <text x="30" y="40" class="title">dumpit-gpu // evidence workflow</text>
+  <text x="30" y="65" class="small">Full physical acquisition and complete-payload weight comparison</text>
+
+  <rect x="30" y="92" width="240" height="100" class="source accent"/>
+  <text x="50" y="122" class="head">NVIDIA physical VRAM</text>
+  <text x="50" y="149" class="body">Weights · KV cache</text>
+  <text x="50" y="174" class="small">Live, non-atomic bytes</text>
+
+  <rect x="380" y="92" width="240" height="100" class="source accent"/>
+  <text x="400" y="122" class="head">Kernel + userspace</text>
+  <text x="400" y="149" class="body">UVM CE → DMA bounce</text>
+  <text x="400" y="174" class="small">Full CE-readable VRAM</text>
+
+  <rect x="730" y="92" width="240" height="100" class="box c1"/>
+  <text x="750" y="122" class="head">Full acquisition</text>
+  <text x="750" y="149" class="body">.tar.zst or raw + JSON</text>
+  <text x="750" y="174" class="small">Host · GPU · engine metadata</text>
+
+  <path d="M270 142 H380" class="flow"/>
+  <path d="M620 142 H730" class="flow"/>
+  <path d="M500 192 V232" class="flow"/>
+  <path d="M500 232 V382" class="flow"/>
+
+  <rect x="30" y="232" width="290" height="100" class="box"/>
+  <text x="50" y="262" class="head">Runtime's own GGUF</text>
+  <text x="50" y="289" class="body">Self-integrity reference</text>
+  <text x="50" y="314" class="small">Was the loaded artifact changed?</text>
+
+  <rect x="380" y="232" width="590" height="100" class="box c2"/>
+  <text x="400" y="262" class="head">--verify MODEL.gguf</text>
+  <text x="400" y="289" class="body">Automatic tensor mapping → complete byte comparison</text>
+  <text x="400" y="314" class="small">VERIFY OK / MISMATCH · mapped weight payloads only</text>
+  <path d="M320 282 H380" class="flow"/>
+
+  <rect x="30" y="382" width="290" height="112" class="box"/>
+  <text x="50" y="412" class="head">Base + target GGUF</text>
+  <text x="50" y="439" class="body">Base: expected reference values</text>
+  <text x="50" y="464" class="body">Target: tensor names and offsets</text>
+  <text x="50" y="486" class="small">Target payload is not the reference</text>
+
+  <rect x="380" y="382" width="590" height="112" class="box c3"/>
+  <text x="400" y="412" class="head">--diff BASE.gguf --target TARGET.gguf</text>
+  <text x="400" y="439" class="body">Normalize representation → compare complete payloads</text>
+  <text x="400" y="464" class="body">Changed tensors and layers → JSON report</text>
+  <text x="400" y="486" class="small">Derivative provenance, not automatic corruption</text>
+  <path d="M320 438 H380" class="flow"/>
+
+  <line x1="30" y1="535" x2="970" y2="535" class="separator"/>
+  <rect x="30" y="562" width="940" height="108" class="scope warning"/>
+  <text x="50" y="592" class="head">Activation-Space Forensics (ASF) — separate evidence</text>
+  <text x="50" y="620" class="body">Steering artifact presence ≠ steering execution ≠ weight integrity</text>
+  <text x="50" y="648" class="small">VERIFY OK does not establish that no activation steering occurred.</text>
+</svg>

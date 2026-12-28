@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+  <title id="title">Recovered weight-edit map across 52 transformer layers</title>
+  <desc id="desc">Layers 7 through 44 contain changes to attention output and feed-forward down projection matrices. Compared matrices in layers 0 through 6 and 45 through 51 match the stock-derived Q8 reference.</desc>
+  <style>
+    :root { color: #1f2328; }
+    @media (prefers-color-scheme: dark) { :root { color: #e6edf3; } }
+    text { font-family: system-ui, sans-serif; fill: currentColor; }
+    .title { font-size: 24px; font-weight: 700; }
+    .head { font-size: 17px; font-weight: 700; }
+    .body { font-size: 14px; }
+    .small { font-size: 12px; opacity: .72; }
+    .match { fill: none; stroke: var(--c1, #007f8b); stroke-width: 2; }
+    .changed { fill: none; stroke: var(--c2, #8250df); stroke-width: 3; }
+    .guide { stroke: currentColor; stroke-width: 1; opacity: .35; }
+  </style>
+  <text x="35" y="40" class="title">Muse-Glimmer provenance: 76 changed matrices</text>
+  <text x="35" y="67" class="small">Stock BF16 → deterministic Q8_0 reference versus complete live Q8_0 VRAM payloads</text>
+
+  <rect x="60" y="110" width="113" height="62" class="match" rx="8"/>
+  <rect x="173" y="110" width="614" height="62" class="changed" rx="8"/>
+  <rect x="787" y="110" width="113" height="62" class="match" rx="8"/>
+  <text x="78" y="147" class="head">Layers 0–6</text>
+  <text x="407" y="147" class="head">Layers 7–44</text>
+  <text x="797" y="147" class="head">Layers 45–51</text>
+
+  <line x1="173" y1="172" x2="173" y2="205" class="guide"/>
+  <line x1="787" y1="172" x2="787" y2="205" class="guide"/>
+  <text x="276" y="218" class="body">attn_output.weight + ffn_down.weight</text>
+  <text x="410" y="242" class="small">2 matrices × 38 layers = 76 changed payloads</text>
+
+  <text x="60" y="286" class="body" fill="var(--c1, #007f8b)">Compared matrices match stock-derived Q8_0</text>
+  <text x="60" y="312" class="small">209 norm vectors and the LM head also match at comparison resolution.</text>
+  <text x="60" y="335" class="small">626 complete tensor payloads compared; unmapped tensors remain excluded.</text>
+</svg>

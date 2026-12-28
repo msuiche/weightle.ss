@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">Weight integrity and activation-space evidence</title>
+  <desc id="desc">Weight verification checks persistent model parameters. Activation-Space Programming changes runtime computation. Activation-Space Forensics examines artifacts, runtime state, and temporal evidence.</desc>
+  <style>
+    :root { color: #1f2328; }
+    @media (prefers-color-scheme: dark) { :root { color: #e6edf3; } }
+    text { font-family: system-ui, sans-serif; fill: currentColor; }
+    .title { font-size: 24px; font-weight: 700; }
+    .head { font-size: 18px; font-weight: 700; }
+    .body { font-size: 14px; }
+    .small { font-size: 12px; opacity: .72; }
+    .box { fill: none; stroke-width: 2; rx: 12; }
+    .weight { stroke: var(--c2, #8250df); }
+    .asp { stroke: var(--accent, #4f8a10); }
+    .asf { stroke: var(--c3, #9a6700); }
+    .arrow { fill: none; stroke: currentColor; stroke-width: 1.5; marker-end: url(#arrow); }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs>
+  <text x="30" y="38" class="title">Three evidence questions</text>
+
+  <rect x="30" y="70" width="280" height="270" class="box weight"/>
+  <text x="52" y="104" class="head">Weight integrity</text>
+  <text x="52" y="139" class="body">Checkpoint or base reference</text>
+  <text x="52" y="163" class="body">↓ backend normalization</text>
+  <text x="52" y="187" class="body">↓ complete payload comparison</text>
+  <text x="52" y="211" class="body">Physical VRAM parameters</text>
+  <text x="52" y="254" class="small">Self-integrity: runtime vs own file</text>
+  <text x="52" y="278" class="small">Provenance: runtime vs base model</text>
+  <text x="52" y="310" class="body">Which tensors and layers differ?</text>
+
+  <rect x="340" y="70" width="280" height="270" class="box asp"/>
+  <text x="362" y="104" class="head">Activation-Space</text>
+  <text x="362" y="128" class="head">Programming</text>
+  <text x="362" y="166" class="body">GLP directions + strength α</text>
+  <text x="362" y="190" class="body">↓ runtime hooks</text>
+  <text x="362" y="214" class="body">Activations and generated tokens</text>
+  <text x="362" y="254" class="small">The checkpoint can remain unchanged.</text>
+  <text x="362" y="278" class="small">Weights alone cannot describe execution.</text>
+  <text x="362" y="310" class="body">What computation was requested?</text>
+
+  <rect x="650" y="70" width="280" height="270" class="box asf"/>
+  <text x="672" y="104" class="head">Activation-Space</text>
+  <text x="672" y="128" class="head">Forensics</text>
+  <text x="672" y="166" class="body">Physical VRAM snapshots</text>
+  <text x="672" y="190" class="body">↓ artifact and state recovery</text>
+  <text x="672" y="214" class="body">↓ temporal / activation analysis</text>
+  <text x="672" y="254" class="small">Presence ≠ application ≠ execution</text>
+  <text x="672" y="278" class="small">Engine telemetry can add attribution.</text>
+  <text x="672" y="310" class="body">What computation actually occurred?</text>
+
+  <path d="M620 205H650" class="arrow"/>
+  <text x="30" y="384" class="head">VERIFY OK covers mapped weight payloads. It does not clear the activation space.</text>
+  <text x="30" y="410" class="small">Artifact detection, weight integrity, and behavioral provenance remain separate observations.</text>
+</svg>
