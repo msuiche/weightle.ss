@@ -34,7 +34,7 @@ DumpIt GPU acquires memory through the NVIDIA driver's own UVM state. A small ke
 
 The NVIDIA driver is mandatory. DumpIt GPU does not install a second GPU driver or independently reconstruct the copy engine's state. The module pins `nvidia_uvm` while loaded; each driver update requires matching NVIDIA open-kernel-module sources and a rebuild.
 
-![Physical VRAM flows through the NVIDIA UVM copy engine into full acquisition, self-integrity verification, and base-reference provenance. Activation-Space Forensics remains a separate evidence domain.](images/acquisition-workflow.svg)
+{{< dumpit-diagram src="images/acquisition-workflow.svg" >}}
 
 The normal capture command takes no size argument and offers no partial-acquisition mode:
 
@@ -118,7 +118,7 @@ Across **626 complete tensor payloads and 28,170,907,648 bytes**, the comparison
 
 Every layer in that span had exactly those two changed matrices. All other compared matrix types matched the stock-derived Q8_0 payloads. At Q8_0 resolution, the LM head and all 209 compared norm vectors matched. The token embedding was not located and remained excluded.
 
-![The recovered edit map concentrates changes in attention-output and MLP down-projection matrices across layers 7–44.](images/layer-edit-map.svg)
+{{< dumpit-diagram src="images/layer-edit-map.svg" >}}
 
 ![DumpIt GPU comparing the stock BF16 reference with the uncensored Q8_0 runtime, printing changed tensors and the final human-readable provenance summary.](images/base-reference-provenance.gif)
 
@@ -147,7 +147,7 @@ Weight-Space Programming changes persistent parameters. **Activation-Space Progr
 
 Weight-only integrity checks consequently have a blind spot: the runtime can satisfy every parameter comparison and still steer selected layers on every applicable token.
 
-![Weight integrity, Activation-Space Programming, and Activation-Space Forensics answer different evidence questions.](images/integrity-boundary.svg)
+{{< dumpit-diagram src="images/integrity-boundary.svg" >}}
 
 A separate full verification of a GLP-enabled vLLM runtime tested that boundary experimentally. Instrumentation captured the engine's post-loading parameters after normal backend processing, and a fresh physical VRAM acquisition supplied the runtime evidence. Automatic mapping combined candidate signatures with allocation contexts; every verdict again required complete payload comparisons.
 
