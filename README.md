@@ -30,6 +30,16 @@ Report the hardware, model version, and sample size alongside the result.
 
 Use `draft: true` while writing. Drafts and future-dated posts stay out of the production build, including [the blog feed](https://weightle.ss/blog/index.xml). Anyone with repository access can still read drafts. Never include credentials or private data. Raw HTML is disabled in Markdown.
 
+For coauthors, use a YAML list:
+
+```yaml
+author:
+  - "First Author"
+  - "Second Author"
+```
+
+Each name links to `/author/<slug>/`. Add `content/author/<slug>/_index.md` with a description and links, plus a square `avatar.webp`, to create or complete that author's profile page.
+
 ## Talk slides
 
 Edit the slides and speaker notes in [content/slides/index.html](content/slides/index.html).

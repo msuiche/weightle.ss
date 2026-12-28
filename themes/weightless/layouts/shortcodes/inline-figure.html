@@ -1,0 +1,9 @@
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" -}}
+{{- $image := .Page.Resources.Get $src -}}
+{{- if not $image -}}
+  {{- errorf "inline-figure: %s: resource %q not found" .Page.RelPermalink $src -}}
+{{- end -}}
+<a class="inline-figure" href="{{ $image.RelPermalink }}" aria-label="{{ $alt }} Open the full-size image.">
+  {{- replace $image.Content "<svg " `<svg aria-hidden="true" focusable="false" ` | safeHTML -}}
+</a>

@@ -1,5 +1,6 @@
-<div class="byline">
-  {{ range .GetTerms "author" }}
+{{ $authors := .GetTerms "author" }}
+<div class="byline{{ if gt (len $authors) 1 }} byline-multiple{{ end }}">
+  {{ range $authors }}
     <a class="byline-author" href="{{ .RelPermalink }}" rel="author">
       {{ partial "author-avatar.html" . }}
       <span>{{ .Title }}</span>
