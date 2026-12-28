@@ -143,6 +143,16 @@ Two output directions recur across the edited layers and matrix types. Their sha
 
 The update fits an additive factorized model, approximately \(\Delta W = UA\). A direct rank-4 projection fit left 61.5–99.6% residual error. Weight-space dealignment in this model spans multiple directions and selected layers. Weights alone cannot recover the calibration data or prove the original training procedure; the layer spans, rank, and shared directions remain measurable forensic evidence.
 
+## Why VRAM belongs in the inference threat model
+
+The uncensored checkpoint is an example of **Weight-Space Programming**: its modifications were baked into the persistent model artifact before inference. The runtime diff exposes those modifications from VRAM and attributes them to specific layers.
+
+Inference engineers need a threat model that includes memory-resident assets. VRAM can hold proprietary weights, prompts and KV cache, and steering artifacts. Host compromise, a malicious driver or kernel module, and unsafe GPU sharing can expose those assets independently of filesystem permissions or checkpoint hashes. Runtime extraction can target weights directly while the model serves requests.
+
+For established and new labs, weight theft can disclose valuable intellectual property, training investment, and unpublished capabilities. A compromise involving models used in sensitive government, defense, or critical-infrastructure work can become a national-security concern. Attackers already understand the value of runtime assets; defenders should assume that adversaries understand extraction from inference infrastructure at least as well as the teams deploying it.
+
+GPU memory forensics gives those teams a way to test their assumptions: inventory the running engine, verify parameter integrity, compare against a base model, recover steering artifacts, and assess what a memory disclosure would contain. These measurements complement access control, driver hardening, tenant isolation, secure teardown, and signed runtime attestation.
+
 ## Activation-Space Programming crosses a different boundary
 
 Weight-Space Programming changes persistent parameters. **Activation-Space Programming (ASP)** changes computation during inference. A GLP steering file can supply directions and a strength \(\alpha\), which the engine applies to activations without rewriting the checkpoint. The [Model Internals](https://x.com/msuiche/status/2136285152754229595) book explores these model-internal mechanisms and Activation-Space Programming in greater depth.
@@ -220,3 +230,15 @@ sudo ./dumpit-gpu capture.tar.zst
 The alpha release provides full acquisition, compressed archives and metadata, GGUF inspection, exact pattern location, self-integrity verification, deterministic Q8_0 base-reference diffs, automatic mapping, structured engine detection, and JSON provenance reports. The implementation is C throughout, and the repository is MIT licensed.
 
 Private NVIDIA UVM interfaces constrain portability. Reports must disclose driver-specific builds, live acquisition, backend-specific layouts, quantization resolution, and incomplete mappings as part of the evidence. Activation-space analysis requires a separate research workflow, and `VERIFY OK` covers only the mapped weight payloads.
+
+## Get DumpIt GPU
+
+**[Download DumpIt GPU on GitHub](https://github.com/msuiche/dumpit-gpu)**. The repository contains the pure-C kernel module and CLI, build and verification instructions, workflow diagrams, research notes, and the MIT license.
+
+```sh
+git clone https://github.com/msuiche/dumpit-gpu.git
+cd dumpit-gpu
+make test
+```
+
+Use the issue tracker to report supported-driver results, backend layouts, acquisition problems, and controlled integrity or Activation-Space Forensics experiments.
