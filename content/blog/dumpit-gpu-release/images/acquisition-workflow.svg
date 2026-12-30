@@ -1,99 +1,140 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
-  <title id="title">dumpit-gpu acquisition and integrity workflow</title>
-  <desc id="desc">Physical NVIDIA VRAM flows through the UVM copy engine into full acquisition, self-integrity verification, and base-reference provenance. Activation-space forensics is a separate evidence domain.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 794" role="img" aria-labelledby="dump-flow-title dump-flow-desc" class="dump-flow">
+  <title id="dump-flow-title">DumpIt GPU acquisition and comparison paths</title>
+  <desc id="dump-flow-desc">Live NVIDIA physical memory is read through UVM. Archive the entire readable range or automatically map weights and compare every mapped byte against the loaded artifact or an independent base. Neither comparison detects activation steering.</desc>
+  <style>
+    .dump-flow { --paper-ink: #12262a; }
+    @media (prefers-color-scheme: dark) { .dump-flow { --paper-ink: #e6edf3; } }
+    .dump-flow text { font: 20px ui-monospace, Menlo, Consolas, monospace; fill: var(--text, var(--paper-ink)); }
+    .dump-flow .heading { font-weight: bold; font-size: 23px; }
+    .dump-flow .silver { fill: #eff6f8; }
+    .dump-flow .lime { fill: #ccff09; font-weight: bold; }
+  </style>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-    <style>
-      svg { color: inherit; }
-      text {
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        fill: currentColor;
-      }
-      .title { font-size: 26px; font-weight: 700; letter-spacing: -0.45px; }
-      .subtitle { font-size: 13px; fill: currentColor; opacity: 0.68; }
-      .head { font-size: 17px; font-weight: 700; }
-      .body { font-size: 14px; }
-      .small { font-size: 12px; fill: currentColor; opacity: 0.68; }
-      .command { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 17px; font-weight: 700; }
-      .card { fill: none; stroke: currentColor; stroke-width: 1.3; opacity: 0.38; }
-      .source-card { stroke: var(--accent, #4f8a10); stroke-width: 1.7; opacity: 1; }
-      .acquisition-card { stroke: var(--c1, #007f8b); stroke-width: 1.7; opacity: 1; }
-      .verify-card { stroke: var(--c2, #8250df); stroke-width: 1.7; opacity: 1; }
-      .diff-card { stroke: var(--c3, #9a6700); stroke-width: 1.7; opacity: 1; }
-      .rail { fill: none; stroke-width: 3.5; stroke-linecap: round; }
-      .source-rail { stroke: var(--accent, #4f8a10); }
-      .teal-rail { stroke: var(--c1, #007f8b); }
-      .violet-rail { stroke: var(--c2, #8250df); }
-      .amber-rail { stroke: var(--c3, #9a6700); }
-      .flow { fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; opacity: 0.62; marker-end: url(#arrow); }
-      .separator { stroke: currentColor; stroke-width: 1; opacity: 0.25; }
-      .scope { fill: none; stroke: var(--warning, #bc4c00); stroke-width: 1.4; stroke-dasharray: 7 6; }
-      .warning-rail { stroke: var(--warning, #bc4c00); }
-    </style>
+    <g id="dump-flow-rim" shape-rendering="crispEdges">
+      <path fill="#06131b" d="M2 12H12V2H548V12H558V52H548V62H12V52H2Z"/>
+      <path fill="#9baeb3" d="M6 16H16V6H544V16H554V48H544V56H16V48H6Z"/>
+      <path fill="#f2fbfc" d="M16 6H544V10H16ZM6 16H10V48H6Z"/>
+      <path fill="#06131b" d="M10 20H20V10H540V20H550V44H540V52H20V44H10Z"/>
+      <path fill="#00b552" d="M32 56H144V60H32ZM416 56H528V60H416Z"/>
+      <path fill="#ccff09" d="M22 20H27V42H22ZM32 20H37V42H32ZM523 20H528V42H523ZM533 20H538V42H533Z"/>
+    </g>
+    <g id="dump-flow-blade">
+      <path fill="#00864b" d="M-2-6h-5v-4h-4v-9h4v-3H4v6H1v6h-3z"/>
+      <path fill="#92d600" d="M-4-10h-4v-8h3v-3h8v4h-5v4h-2z"/>
+      <path fill="#d8ff2b" d="M-5-20h7v3h-7z"/>
+    </g>
+    <g id="dump-flow-fan">
+      <path fill="#06131b" d="M-14-28h28v4h7v5h4v7h4v24h-4v7h-4v5h-7v4h-28v-4h-7v-5h-4v-7h-4v-24h4v-7h4v-5h7z"/>
+      <use href="#dump-flow-blade"/><use href="#dump-flow-blade" transform="rotate(45)"/>
+      <use href="#dump-flow-blade" transform="rotate(90)"/><use href="#dump-flow-blade" transform="rotate(135)"/>
+      <use href="#dump-flow-blade" transform="rotate(180)"/><use href="#dump-flow-blade" transform="rotate(225)"/>
+      <use href="#dump-flow-blade" transform="rotate(270)"/><use href="#dump-flow-blade" transform="rotate(315)"/>
+      <path fill="#d8e4e3" d="M-4-7h8v3h3v8H4v3h-8V4h-3v-8h3z"/>
+      <path fill="#849895" d="M0-4h3v3h4v5H4v3h-8V3h4z"/>
+    </g>
+    <pattern id="dump-flow-pins" patternUnits="userSpaceOnUse" width="8" height="14">
+      <path fill="#e9a51d" d="M0 0h6v14H0z"/><path fill="#ffec73" d="M0 0h4v9H0z"/>
+    </pattern>
+    <g id="dump-flow-board">
+      <path fill="#06131b" d="M0 0h18v8h145v5h7v66h-6v5h-31v11H38V84H18v14H7V7H0z"/>
+      <path fill="#b2c4c0" d="M3 3h11v91h-4V6H3zM18 13h142v4h6v58h-6v5H18z"/>
+      <path fill="#f5fff9" d="M19 13h141v4H19zM18 19h4v53h-4z"/>
+      <path fill="#3b4c51" d="M22 19h140v54H22z"/>
+      <path fill="#09171b" d="M23 66h42V34h50v32h45v7H23z"/>
+      <path fill="#00884b" d="M23 17h43v5h9v6h5v5h21v-5h5v-6h9v-5h45v5h-43v6h-6v6h-6v5H76v-5h-6v-6h-6v-6H23z"/>
+      <use href="#dump-flow-fan" x="55" y="46"/><use href="#dump-flow-fan" x="126" y="46"/>
+      <path fill="#dae7e1" d="M81 33h6v7h7v-7h6v9h-5v8h5v9h-6v-7h-7v7h-6v-9h5v-8h-5z"/>
+      <path fill="#ccff09" d="M23 13h51v4H23zM104 13h55v4h-55zM20 75h16v4H20zM142 75h16v4h-16z"/>
+      <path fill="url(#dump-flow-pins)" d="M41 84h39v9H41zM88 84h40v9H88z"/>
+    </g>
+    <g id="dump-flow-teeth" fill="#92a8a4" stroke="#06131b" stroke-width="2">
+      <path d="M-31-55h7v15h-7zM-17-55h7v15h-7zM-3-55h7v15h-7zM11-55h7v15h-7zM25-55h7v15h-7z"/>
+    </g>
+    <g id="dump-flow-processor">
+      <use href="#dump-flow-teeth"/><use href="#dump-flow-teeth" transform="rotate(90)"/>
+      <use href="#dump-flow-teeth" transform="rotate(180)"/><use href="#dump-flow-teeth" transform="rotate(270)"/>
+      <path fill="#06131b" d="M-39-46h78v7h7v78h-7v7h-78v-7h-7v-78h7z"/>
+      <path fill="#00ae58" d="M-36-41h72v5h5v72h-5v5h-72v-5h-5v-72h5z"/>
+      <path fill="#005039" d="M37-36h4v72h-5v5h-72v-5h68v-5h5z"/>
+      <path fill="#baef90" d="M-36-41h72v4h-72zM-41-36h4v72h-4z"/>
+      <path fill="#0b2524" stroke="#06131b" stroke-width="4" d="M-29-29h58v58h-58z"/>
+      <path fill="#a7ff06" d="M-20-17H5v-7L22-11 5 2v-8h-25zM20 17H-5v7L-22 11-5-2v8h25z"/>
+      <path fill="#eeff98" d="M-20-17H5v4h-25zM-5 6h25v4H-5z"/>
+      <path fill="#e3fff2" d="M-37-37h5v5h-5zM32 32h5v5h-5zM32-37h5v5h-5zM-37 32h5v5h-5z"/>
+    </g>
+    <g id="dump-flow-archive">
+      <path fill="#06131b" d="M-67-42h49v7h9v6h70v6h6v68H-67z"/>
+      <path fill="#00b552" d="M-62-37h41v7h9v7h73v60H-62z"/>
+      <path fill="#69f17b" d="M-61-37h38v4h-38z"/>
+      <path fill="#b0bdbf" stroke="#06131b" stroke-width="4" d="M-48-25h32v8h61v40h-93z"/>
+      <path fill="#f5fff9" stroke="#06131b" stroke-width="4" d="M-42-14h87v40h-87z"/>
+      <path fill="#06131b" d="M-59-6H75V9h-4v14h-4v14h-4v12H-67V34h3V15h5z"/>
+      <path fill="#00884b" d="M-53 0H68v9h-4v14h-4v14h-4v6H-60v-9h3V15h4z"/>
+      <path fill="#22d96d" d="M-53 0H68v5H-53zM-57 15h5v19h-5z"/>
+      <path fill="#063926" d="M-60 38H56v5H-60z"/>
+      <path fill="#06131b" d="M-12-4h32v48h-32z"/>
+      <path fill="#ccff09" d="M-8 1H5v5H-8zM4 7h12v5H4zM-8 13H5v5H-8zM4 19h12v5H4zM-8 25H5v5H-8z"/>
+      <path fill="#edf5f3" stroke="#06131b" stroke-width="3" fill-rule="evenodd" d="M-5 27h18v18H-5zM1 34v6h6v-6z"/>
+    </g>
+    <g id="dump-flow-down" shape-rendering="crispEdges">
+      <path fill="#ccff09" stroke="#06131b" stroke-width="3" d="M-5 0H5V8H14V13H9V18H4V23H-4V18H-9V13H-14V8H-5Z"/>
+      <path fill="#00b552" d="M-3 0H3V8H-3Z"/>
+    </g>
+    <g id="dump-flow-tag" shape-rendering="crispEdges">
+      <path fill="#06131b" d="M4 6H10V0H550V6H556V32H550V38H10V32H4Z"/>
+      <path fill="#00b552" d="M11 7H16V31H11ZM544 7H549V31H544Z"/>
+    </g>
+    <g id="dump-flow-extent">
+      <path fill="#06131b" d="M0 0H30V22H0Z"/>
+      <path d="M3 3H27V19H3Z"/>
+      <path fill="#fff" opacity=".65" d="M3 3H27V7H3Z"/>
+    </g>
   </defs>
+  <use href="#dump-flow-rim"/>
+  <text x="280" y="40" text-anchor="middle" class="heading silver">PHYSICAL VRAM <tspan class="lime">//</tspan> ACQUISITION</text>
+  <!-- A live device read feeds two independent paths. -->
+  <g shape-rendering="crispEdges">
+    <path d="M65 237H14V469H36" fill="none" stroke="#06131b" stroke-width="10"/>
+    <path d="M65 237H14V469H36" fill="none" stroke="#00b552" stroke-width="5"/>
+    <path fill="#ccff09" stroke="#06131b" stroke-width="3" d="M7 230H21V244H7ZM7 345H21V359H7Z"/>
+    <use href="#dump-flow-down" transform="translate(24 469) rotate(-90) scale(.75)"/>
+    <use href="#dump-flow-board" transform="translate(32 77) scale(.85)"/>
+    <use href="#dump-flow-down" x="105" y="164"/>
+    <use href="#dump-flow-processor" transform="translate(105 237) scale(.85)"/>
+    <use href="#dump-flow-down" x="105" y="287"/>
+    <use href="#dump-flow-archive" transform="translate(102 359) scale(.92)"/>
+  </g>
+  <text x="191" y="98" class="heading">NVIDIA physical VRAM</text>
+  <text x="191" y="128">RTX 5090: [0x0, 0x7da910000)</text>
+  <text x="191" y="156">Live, non-atomic reads</text>
+  <text x="191" y="216" class="heading">UVM copy engine</text>
+  <text x="191" y="246">128 KiB DMA bounce buffer</text>
+  <text x="191" y="274">PCIe to host memory</text>
+  <text x="191" y="334" class="heading">Full readable range</text>
+  <text x="191" y="364">.tar.zst or .vram + JSON</text>
+  <text x="191" y="392">Host, GPU and engine data</text>
 
-  <text x="36" y="42" class="title">dumpit-gpu // evidence workflow</text>
-  <text x="36" y="68" class="subtitle">Full physical acquisition and complete-payload weight comparison</text>
-  <line x1="36" y1="86" x2="964" y2="86" class="separator"/>
-  <path d="M36 86H94" class="rail source-rail"/>
+  <!-- Gaps in physical memory are not part of a tensor payload. -->
+  <g shape-rendering="crispEdges" transform="translate(48 432)">
+    <use href="#dump-flow-extent" fill="#00b552"/>
+    <use href="#dump-flow-extent" fill="#ccff09" x="47"/>
+    <use href="#dump-flow-extent" fill="#ffce51" x="94"/>
+    <path fill="none" stroke="#00a65b" stroke-width="4" d="M15 22V34H30V54M62 22V54M109 22V34H94V54"/>
+    <use href="#dump-flow-extent" fill="#00b552" x="15" y="54"/>
+    <use href="#dump-flow-extent" fill="#ccff09" x="47" y="54"/>
+    <use href="#dump-flow-extent" fill="#ffce51" x="79" y="54"/>
+  </g>
+  <text x="191" y="449" class="heading">AutoMap</text>
+  <text x="191" y="478">Match unique signatures.</text>
+  <text x="191" y="506">Normalize backend layouts.</text>
 
-  <rect x="36" y="106" width="260" height="102" rx="13" class="card source-card"/>
-  <path d="M54 106H96" class="rail source-rail"/>
-  <text x="58" y="137" class="head">NVIDIA physical VRAM</text>
-  <text x="58" y="164" class="body">Weights · KV cache</text>
-  <text x="58" y="188" class="small">Live, non-atomic bytes</text>
-
-  <rect x="370" y="106" width="260" height="102" rx="13" class="card source-card"/>
-  <path d="M388 106H430" class="rail source-rail"/>
-  <text x="392" y="137" class="head">Kernel + userspace</text>
-  <text x="392" y="164" class="body">UVM CE → DMA bounce</text>
-  <text x="392" y="188" class="small">Full CE-readable VRAM</text>
-
-  <rect x="704" y="106" width="260" height="102" rx="13" class="card acquisition-card"/>
-  <path d="M722 106H764" class="rail teal-rail"/>
-  <text x="726" y="137" class="head">Full acquisition</text>
-  <text x="726" y="164" class="body">.tar.zst or raw + JSON</text>
-  <text x="726" y="188" class="small">Host · GPU · engine metadata</text>
-
-  <path d="M296 157H364" class="flow"/>
-  <path d="M630 157H698" class="flow"/>
-  <path d="M500 208V250" class="flow"/>
-
-  <rect x="36" y="256" width="260" height="108" rx="13" class="card"/>
-  <path d="M54 256H96" class="rail violet-rail"/>
-  <text x="58" y="286" class="head">Runtime's own GGUF</text>
-  <text x="58" y="314" class="body">Self-integrity reference</text>
-  <text x="58" y="341" class="small">Was the loaded artifact changed?</text>
-
-  <rect x="370" y="256" width="594" height="108" rx="13" class="card verify-card"/>
-  <path d="M388 256H430" class="rail violet-rail"/>
-  <text x="392" y="286" class="command">--verify MODEL.gguf</text>
-  <text x="392" y="314" class="body">Automatic tensor mapping → complete byte comparison</text>
-  <text x="392" y="341" class="small">VERIFY OK / MISMATCH · mapped weight payloads only</text>
-  <path d="M296 310H364" class="flow"/>
-  <path d="M667 364V402" class="flow"/>
-
-  <rect x="36" y="408" width="260" height="116" rx="13" class="card"/>
-  <path d="M54 408H96" class="rail amber-rail"/>
-  <text x="58" y="438" class="head">Base + target GGUF</text>
-  <text x="58" y="466" class="body">Base: expected reference values</text>
-  <text x="58" y="492" class="body">Target: tensor names and offsets</text>
-  <text x="58" y="514" class="small">Target payload is not the reference</text>
-
-  <rect x="370" y="408" width="594" height="116" rx="13" class="card diff-card"/>
-  <path d="M388 408H430" class="rail amber-rail"/>
-  <text x="392" y="438" class="command">--diff BASE.gguf --target TARGET.gguf</text>
-  <text x="392" y="466" class="body">Normalize representation → compare complete payloads</text>
-  <text x="392" y="492" class="body">Changed tensors and layers → JSON report</text>
-  <text x="392" y="514" class="small">Derivative provenance, not automatic corruption</text>
-  <path d="M296 466H364" class="flow"/>
-
-  <line x1="36" y1="550" x2="964" y2="550" class="separator"/>
-  <rect x="36" y="572" width="928" height="98" rx="13" class="scope"/>
-  <path d="M54 572H108" class="rail warning-rail"/>
-  <text x="58" y="602" class="head">Activation-Space Forensics (ASF) — separate evidence</text>
-  <text x="58" y="630" class="body">Steering artifact presence ≠ steering execution ≠ weight integrity</text>
-  <text x="58" y="655" class="small">VERIFY OK does not establish that no activation steering occurred.</text>
+  <use href="#dump-flow-tag" y="530"/>
+  <text x="280" y="556" text-anchor="middle" class="lime">--verify MODEL.gguf</text>
+  <text x="280" y="596" text-anchor="middle">Own file: check every mapped payload byte.</text>
+  <use href="#dump-flow-tag" y="621"/>
+  <text x="280" y="647" text-anchor="middle" class="lime">--diff BASE.gguf --target TARGET.gguf</text>
+  <text x="280" y="687" text-anchor="middle">Base: values. Target: names and offsets.</text>
+  <text x="280" y="715" text-anchor="middle">Report changed tensors and layers in JSON.</text>
+  <path d="M8 738H552" stroke="#00b552" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="280" y="772" text-anchor="middle">VERIFY OK cannot rule out steering.</text>
 </svg>
